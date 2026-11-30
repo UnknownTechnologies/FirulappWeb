@@ -1462,3 +1462,878 @@ section {
   .reveal { opacity: 1; transform: none; transition: none; }
   .float-shape { transform: none !important; }
 }
+
+/* ==========================================================================
+   Directorio Público y Mapa Interactivo (FEAT-081)
+   ========================================================================== */
+.directory-section {
+  background: var(--surface-light);
+}
+
+.dir-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.dir-search-box {
+  flex: 1 1 280px;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.dir-search-icon {
+  position: absolute;
+  left: 16px;
+  font-size: 1rem;
+  pointer-events: none;
+}
+
+.dir-search-box input {
+  width: 100%;
+  padding: 13px 16px 13px 44px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border-subtle);
+  background: #FFFFFF;
+  font-family: inherit;
+  font-size: 0.96rem;
+  color: var(--dark-purple-text);
+  box-shadow: var(--shadow-soft);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dir-search-box input:focus {
+  outline: none;
+  border-color: var(--primary-purple);
+  box-shadow: 0 0 0 4px rgba(119, 19, 181, 0.12);
+}
+
+.dir-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dir-chip {
+  padding: 9px 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: #FFFFFF;
+  color: var(--dark-purple-text);
+  font-weight: 600;
+  font-size: 0.88rem;
+  transition: all 0.2s ease;
+}
+
+.dir-chip:hover {
+  border-color: var(--primary-purple);
+}
+
+.dir-chip.active {
+  background: var(--gradient-app);
+  color: #FFFFFF;
+  border-color: transparent;
+  box-shadow: 0 6px 16px rgba(119, 19, 181, 0.25);
+}
+
+.dir-near-btn {
+  padding: 10px 18px;
+  font-size: 0.9rem;
+}
+
+.dir-status-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.dir-count-pill,
+.dir-source-pill {
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(119, 19, 181, 0.08);
+  color: var(--primary-purple);
+}
+
+.dir-source-pill.is-live {
+  background: rgba(0, 191, 166, 0.14);
+  color: #007E6D;
+}
+
+.dir-layout {
+  display: grid;
+  grid-template-columns: 0.92fr 1.28fr;
+  gap: 24px;
+  align-items: stretch;
+}
+
+.dir-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 560px;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
+.dir-card {
+  background: #FFFFFF;
+  border-radius: var(--radius-card);
+  padding: 18px;
+  border: 1.5px solid var(--border-subtle);
+  box-shadow: var(--shadow-soft);
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dir-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(119, 19, 181, 0.35);
+}
+
+.dir-card.is-selected {
+  border-color: var(--secondary-pink);
+  box-shadow: 0 12px 28px rgba(251, 62, 99, 0.16);
+}
+
+.dir-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.dir-card h3 {
+  font-size: 1.06rem;
+  color: var(--dark-purple-text);
+  line-height: 1.25;
+}
+
+.dir-company {
+  font-size: 0.84rem;
+  color: #6B587A;
+  font-weight: 500;
+}
+
+.dir-dist-pill {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #007E6D;
+  background: rgba(0, 191, 166, 0.14);
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+.dir-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.dir-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: rgba(119, 19, 181, 0.08);
+  color: var(--primary-purple);
+}
+
+.dir-badge.urgent {
+  background: rgba(251, 62, 99, 0.12);
+  color: var(--secondary-pink);
+}
+
+.dir-badge.hotel {
+  background: rgba(0, 191, 166, 0.14);
+  color: #007E6D;
+}
+
+.dir-meta {
+  font-size: 0.86rem;
+  color: #544263;
+  margin-bottom: 4px;
+}
+
+.dir-services {
+  font-size: 0.82rem;
+  color: #7A698A;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(44, 0, 62, 0.10);
+}
+
+.dir-map-wrap {
+  position: relative;
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+  min-height: 520px;
+  height: 560px;
+  border: 1.5px solid var(--border-subtle);
+  box-shadow: var(--shadow-soft);
+  background: #EDE7F3;
+}
+
+.dir-map {
+  width: 100%;
+  height: 100%;
+}
+
+.dir-reset-btn {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  z-index: 5;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.90);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(44, 0, 62, 0.12);
+  color: var(--dark-purple-text);
+  font-weight: 600;
+  font-size: 0.84rem;
+  box-shadow: 0 4px 12px rgba(44, 0, 62, 0.14);
+}
+
+.dir-reset-btn:hover {
+  background: #FFFFFF;
+}
+
+/* Marcadores estilo Firulapp (replica fiel de _buildSucursalMarker en myMap.dart) */
+.firulapp-marker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  padding: 0;
+  transition: transform 0.25s ease;
+}
+
+.firulapp-marker:hover {
+  transform: scale(1.08);
+}
+
+.firulapp-marker.is-selected {
+  transform: scale(1.15);
+  z-index: 10;
+}
+
+.firulapp-marker-pin {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--gradient-app);
+  border: 2.5px solid #FFFFFF;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.34);
+  display: grid;
+  place-items: center;
+  transition: all 0.25s ease;
+}
+
+.firulapp-marker.is-selected .firulapp-marker-pin {
+  background: linear-gradient(135deg, var(--secondary-pink), var(--primary-purple));
+  border-width: 3px;
+  box-shadow: 0 6px 16px rgba(251, 62, 99, 0.50);
+}
+
+.firulapp-marker-pin svg {
+  width: 20px;
+  height: 20px;
+  fill: #FFFFFF;
+}
+
+.firulapp-marker-label {
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--dark-purple-text);
+  font-family: 'FirulappFont', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+  max-width: 145px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.firulapp-marker.is-selected .firulapp-marker-label {
+  font-weight: 700;
+}
+
+/* Marcador ubicación de usuario (replica _buildUserLocationMarker) */
+.firulapp-user-marker {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent-teal);
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 0 0 8px rgba(0, 191, 166, 0.25), 0 3px 8px rgba(0, 0, 0, 0.25);
+}
+
+/* Popup de MapLibre estilizado */
+.maplibregl-popup-content {
+  border-radius: 18px !important;
+  padding: 14px 16px !important;
+  box-shadow: 0 14px 32px rgba(44, 0, 62, 0.18) !important;
+  font-family: 'FirulappFont', sans-serif !important;
+}
+
+.dir-popup {
+  max-width: 240px;
+  color: var(--dark-purple-text);
+}
+
+.dir-popup-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.dir-popup-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(119, 19, 181, 0.10);
+  color: var(--primary-purple);
+}
+
+.dir-popup strong {
+  display: block;
+  font-size: 0.98rem;
+  line-height: 1.25;
+}
+
+.dir-popup-company {
+  display: block;
+  font-size: 0.8rem;
+  color: #6B587A;
+  margin-bottom: 6px;
+}
+
+.dir-popup-addr,
+.dir-popup-hours {
+  font-size: 0.8rem;
+  color: #4A3958;
+  margin-bottom: 4px;
+}
+
+.dir-popup-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.dir-popup-link,
+.dir-popup-cta {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: var(--radius-pill);
+  text-align: center;
+  flex: 1;
+}
+
+.dir-popup-link {
+  background: rgba(119, 19, 181, 0.08);
+  color: var(--primary-purple);
+}
+
+.dir-popup-cta {
+  background: var(--gradient-teal);
+  color: #FFFFFF;
+}
+
+.dir-empty,
+.dir-map-fallback {
+  padding: 32px;
+  text-align: center;
+  color: #5E4B6E;
+}
+
+@media (max-width: 960px) {
+  .dir-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .dir-list {
+    max-height: 360px;
+    order: 2;
+  }
+
+  .dir-map-wrap {
+    height: 400px;
+    min-height: 400px;
+    order: 1;
+  }
+}
+
+/* Botones en tarjetas de listado */
+.dir-card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.dir-card-detail-btn {
+  flex: 1;
+  padding: 7px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: rgba(119, 19, 181, 0.08);
+  color: var(--primary-purple);
+  transition: background 0.2s ease;
+}
+
+.dir-card-detail-btn:hover {
+  background: rgba(119, 19, 181, 0.16);
+}
+
+.dir-card-detail-btn.store {
+  background: rgba(0, 191, 166, 0.14);
+  color: #007E6D;
+}
+
+.dir-card-detail-btn.store:hover {
+  background: rgba(0, 191, 166, 0.24);
+}
+
+/* ==========================================================================
+   Tarjeta Resumida Glassmorphism sobre el Mapa (Estilo myMap.dart)
+   ========================================================================== */
+.dir-glass-summary {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  right: 16px;
+  max-width: 440px;
+  z-index: 8;
+  padding: 16px;
+  border-radius: 24px;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.52), rgba(255, 255, 255, 0.26));
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.10);
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.dir-glass-summary.hidden {
+  display: none;
+}
+
+.dir-glass-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.dir-glass-company {
+  display: block;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--dark-purple-text);
+  line-height: 1.2;
+}
+
+.dir-glass-branch {
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--primary-purple);
+  margin-top: 2px;
+}
+
+.dir-glass-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.65);
+  color: var(--dark-purple-text);
+  font-weight: 700;
+  font-size: 0.82rem;
+  flex-shrink: 0;
+}
+
+.dir-glass-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 6px;
+}
+
+.dir-glass-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--dark-purple-text);
+}
+
+.dir-glass-meta {
+  font-size: 0.8rem;
+  color: var(--dark-purple-text);
+  margin-bottom: 10px;
+}
+
+.dir-glass-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.dir-glass-link,
+.dir-glass-cta {
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.dir-glass-link {
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--dark-purple-text);
+}
+
+.dir-glass-cta {
+  flex: 1;
+  background: var(--gradient-app);
+  color: #FFFFFF;
+  box-shadow: 0 6px 14px rgba(119, 19, 181, 0.25);
+}
+
+/* ==========================================================================
+   Modal Detalle Completo de Sucursal (Estilo Original Firulapp)
+   ========================================================================== */
+.dir-detail-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(24, 0, 36, 0.55);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.dir-detail-backdrop.hidden {
+  display: none;
+}
+
+.dir-detail-sheet {
+  width: 100%;
+  max-width: 780px;
+  max-height: 90vh;
+  background: #F7F5FA;
+  border-radius: 28px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 28px 70px rgba(24, 0, 36, 0.38);
+}
+
+.dir-detail-header {
+  background: var(--gradient-app);
+  color: #FFFFFF;
+  padding: 22px 26px 0;
+}
+
+.dir-detail-header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.dir-detail-company {
+  font-size: 0.86rem;
+  font-weight: 700;
+  opacity: 0.92;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.dir-detail-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.dir-detail-header h3 {
+  font-size: 1.5rem;
+  margin-top: 4px;
+}
+
+.dir-detail-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 16px;
+}
+
+.dir-detail-badge {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+}
+
+.dir-detail-badge.urgent {
+  background: #FFFFFF;
+  color: var(--secondary-pink);
+}
+
+.dir-detail-tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.dir-detail-tab {
+  padding: 10px 18px;
+  border-radius: 14px 14px 0 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.dir-detail-tab.active {
+  background: #F7F5FA;
+  color: var(--dark-purple-text);
+}
+
+.dir-detail-body {
+  padding: 22px 26px 26px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.dir-detail-panel {
+  display: none;
+}
+
+.dir-detail-panel.active {
+  display: block;
+}
+
+.dir-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.dir-info-item {
+  background: #FFFFFF;
+  border-radius: 16px;
+  padding: 14px;
+  border: 1px solid var(--border-subtle);
+}
+
+.dir-info-item strong {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--primary-purple);
+  margin-bottom: 4px;
+}
+
+.dir-info-item span {
+  font-size: 0.92rem;
+  color: var(--dark-purple-text);
+}
+
+.dir-subtitle {
+  font-size: 1rem;
+  color: var(--dark-purple-text);
+  margin-bottom: 10px;
+}
+
+.dir-services-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.dir-service-chip {
+  background: #FFFFFF;
+  border: 1px solid var(--border-subtle);
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--dark-purple-text);
+}
+
+.dir-detail-footer-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn-glass-purple {
+  padding: 12px 22px;
+  border-radius: var(--radius-pill);
+  background: rgba(119, 19, 181, 0.10);
+  color: var(--primary-purple);
+  font-weight: 700;
+}
+
+/* Tienda dentro del detalle */
+.dir-store-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.dir-store-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dir-store-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.dir-store-card {
+  background: #FFFFFF;
+  border-radius: 18px;
+  padding: 14px;
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.dir-store-thumb {
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  background: #F4F0FA;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.dir-store-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.dir-store-placeholder {
+  font-size: 1.6rem;
+}
+
+.dir-store-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.dir-store-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.dir-store-stock {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+}
+
+.dir-store-stock.ok {
+  background: rgba(0, 191, 166, 0.14);
+  color: #007E6D;
+}
+
+.dir-store-stock.out {
+  background: rgba(251, 62, 99, 0.12);
+  color: var(--secondary-pink);
+}
+
+.dir-store-info h5 {
+  font-size: 0.94rem;
+  color: var(--dark-purple-text);
+  margin-bottom: 4px;
+}
+
+.dir-store-desc {
+  font-size: 0.78rem;
+  color: #6B587A;
+  margin-bottom: 8px;
+}
+
+.dir-store-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.dir-store-price {
+  font-size: 1rem;
+  color: var(--primary-purple);
+}
+
+.dir-store-cta {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 6px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--gradient-teal);
+  color: #FFFFFF;
+}
+
+.dir-store-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 24px;
+  color: #6B587A;
+}
+
+@media (max-width: 680px) {
+  .dir-info-grid,
+  .dir-store-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dir-detail-header,
+  .dir-detail-body {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+}
