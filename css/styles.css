@@ -64,9 +64,10 @@
   --gradient-teal: linear-gradient(135deg, #00BFA6 0%, #1CCFCF 100%);
 
   /* Glassmorphism estilo iOS (FEAT-058 / FIX-092) */
-  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-bg: rgba(255, 255, 255, 0.44);
+  --glass-nav-scrolled: rgba(255, 255, 255, 0.62);
   --glass-bg-strong: rgba(255, 255, 255, 0.88);
-  --glass-border: rgba(255, 255, 255, 0.65);
+  --glass-border: rgba(255, 255, 255, 0.50);
 
   /* Dimensiones y Sombras */
   --radius-panel: 30px;
@@ -154,10 +155,10 @@ button {
   padding: 0 22px;
   border-radius: var(--radius-pill);
   background: var(--glass-bg);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
   border: 1px solid var(--glass-border);
-  box-shadow: 0 10px 32px rgba(44, 0, 62, 0.10);
+  box-shadow: 0 10px 32px rgba(44, 0, 62, 0.08);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -167,8 +168,8 @@ button {
 
 .navbar.scrolled {
   top: 10px;
-  background: var(--glass-bg-strong);
-  box-shadow: 0 16px 40px rgba(44, 0, 62, 0.14);
+  background: var(--glass-nav-scrolled);
+  box-shadow: 0 16px 40px rgba(44, 0, 62, 0.12);
 }
 
 .nav-brand {
@@ -1027,15 +1028,33 @@ section {
   border: 1px dashed rgba(28, 207, 207, 0.45);
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
+}
+
+@keyframes ghibliFloat {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.03);
+  }
 }
 
 .pet-3d-stage img {
-  width: 64px;
-  height: 64px;
-  border-radius: 16px;
+  width: 96px;
+  height: 96px;
+  border-radius: 18px;
   object-fit: cover;
-  background: #FFFFFF;
+  background: #F4F9F4;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 10px 24px rgba(0, 191, 166, 0.25);
+  flex-shrink: 0;
+  animation: ghibliFloat 3.6s ease-in-out infinite;
+  transition: transform 0.25s ease;
+}
+
+.pet-3d-stage:hover img {
+  transform: scale(1.06);
 }
 
 /* ==========================================================================
