@@ -1,0 +1,46 @@
+name: Deploy FirulappWeb to GitHub Pages (QA)
+
+on:
+  push:
+    branches:
+      - QA
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-qa
+  cancel-in-progress: false
+
+jobs:
+  deploy_github_pages:
+    name: Publicar FirulappWeb en GitHub Pages (QA)
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repositorio
+        uses: actions/checkout@v4
+
+      - name: Verificar archivos públicos
+        run: |
+          test -f index.html
+          test -f explorar.html
+          test -f tienda.html
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Empaquetar artefacto estático
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: Desplegar en GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
