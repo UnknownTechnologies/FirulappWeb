@@ -1645,10 +1645,11 @@ section {
   padding: 54px 44px;
   color: #FFFFFF;
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   gap: 36px;
   align-items: center;
   box-shadow: var(--shadow-glow);
+  overflow: hidden;
 }
 
 .cta-banner > * {
@@ -1676,7 +1677,9 @@ section {
   border-radius: 24px;
   padding: 24px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
+  overflow: hidden;
 }
 
 .contact-form input,
@@ -1844,7 +1847,7 @@ section {
   .about-grid,
   .ai-grid,
   .cta-banner {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .features-grid,
@@ -1936,17 +1939,17 @@ section {
   }
 }
 
-@media (max-width: 440px) {
+@media (max-width: 480px) {
   .recaptcha-box > div {
-    transform: scale(0.86);
+    transform: scale(0.84);
     transform-origin: center;
     margin: -4px 0;
   }
 }
 
-@media (max-width: 360px) {
+@media (max-width: 375px) {
   .recaptcha-box > div {
-    transform: scale(0.76);
+    transform: scale(0.75);
     transform-origin: center;
     margin: -8px 0;
   }
