@@ -187,8 +187,13 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // =========================================================================
-  // 6. Formulario de Contacto & Toast Firulapp
+  // 6. Formulario de Contacto (Partnership Requests + Google reCAPTCHA)
   // =========================================================================
+  const API_BASE =
+    window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+      ? 'http://localhost:5165/api'
+      : 'https://vinicio973-001-site5.ftempurl.com/api';
+
   let toastTimeout;
   function showToast(message) {
     if (!toastEl) return;
@@ -197,23 +202,116 @@ document.addEventListener('DOMContentLoaded', () => {
     clearTimeout(toastTimeout);
     toastTimeout = setTimeout(() => {
       toastEl.classList.remove('show');
-    }, 4000);
+    }, 4500);
   }
 
+  let recaptchaWidgetId = null;
+  let recaptchaSiteKey = window.FIRULAPP_RECAPTCHA_SITE_KEY || null;
+  let recaptchaApiReady = false;
+
+  function tryRenderRecaptcha() {
+    const container = document.getElementById('recaptchaContainer');
+    if (!container || !recaptchaApiReady || !recaptchaSiteKey || recaptchaWidgetId !== null) {
+      return;
+    }
+    if (window.grecaptcha && typeof window.grecaptcha.render === 'function') {
+      recaptchaWidgetId = window.grecaptcha.render(container, {
+        sitekey: recaptchaSiteKey,
+        theme: 'light'
+      });
+    }
+  }
+
+  window.onFirulappRecaptchaLoad = () => {
+    recaptchaApiReady = true;
+    tryRenderRecaptcha();
+  };
+
   if (contactForm) {
-    contactForm.addEventListener('submit', (e) => {
+    fetch(`${API_BASE}/Public/contacto/config`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload) => {
+        const cfg = payload?.data;
+        if (cfg && cfg.recaptchaEnabled && cfg.recaptchaSiteKey) {
+          recaptchaSiteKey = cfg.recaptchaSiteKey;
+          tryRenderRecaptcha();
+        }
+      })
+      .catch(() => {
+        // Si falla la consulta de config, el formulario sigue operativo con rate limit + honeypot.
+      });
+
+    contactForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const nameInput = document.getElementById('contactName');
+      const emailInput = document.getElementById('contactEmail');
+      const phoneInput = document.getElementById('contactPhone');
       const typeSelect = document.getElementById('contactType');
-      const name = nameInput?.value.trim() || 'Pet Lover';
-      const isB2B = typeSelect?.value === 'clinica';
+      const messageInput = document.getElementById('contactMessage');
+      const websiteInput = document.getElementById('contactWebsite');
+      const submitBtn = document.getElementById('contactSubmitBtn');
 
-      showToast(
-        isB2B
-          ? `¡Gracias, ${name}! Nuestro equipo B2B te contactará para activar tu clínica en Firulapp.`
-          : `¡Bienvenido a Firulapp, ${name}! Te avisaremos en cuanto tu acceso esté listo.`
-      );
-      contactForm.reset();
+      const name = nameInput?.value.trim() || '';
+      const email = emailInput?.value.trim() || '';
+      const phone = phoneInput?.value.trim() || null;
+      const type = typeSelect?.value || 'clinica';
+      const message = messageInput?.value.trim() || null;
+      const website = websiteInput?.value.trim() || null;
+
+      let recaptchaToken = null;
+      if (recaptchaWidgetId !== null && window.grecaptcha) {
+        recaptchaToken = window.grecaptcha.getResponse(recaptchaWidgetId);
+        if (!recaptchaToken) {
+          showToast('Por favor completa el captcha "No soy un robot" antes de enviar.');
+          return;
+        }
+      }
+
+      const originalBtnText = submitBtn ? submitBtn.textContent : 'Solicitar Acceso';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Enviando...';
+      }
+
+      try {
+        const response = await fetch(`${API_BASE}/Public/partnership-requests`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            nombreContacto: name,
+            correo: email,
+            telefono: phone,
+            tipoSolicitud: type,
+            mensaje: message,
+            recaptchaToken,
+            website
+          })
+        });
+
+        const result = await response.json().catch(() => null);
+        if (!response.ok || !result || result.code !== 1) {
+          showToast(result?.message || 'No se pudo enviar la solicitud. Verifica tus datos e inténtalo de nuevo.');
+          return;
+        }
+
+        const isB2B = type === 'clinica';
+        showToast(
+          isB2B
+            ? `¡Gracias, ${name}! Solicitud registrada. Nuestro equipo B2B te contactará para activar tu clínica.`
+            : `¡Bienvenido a Firulapp, ${name}! Registramos tu solicitud y te avisaremos pronto.`
+        );
+        contactForm.reset();
+        if (recaptchaWidgetId !== null && window.grecaptcha) {
+          window.grecaptcha.reset(recaptchaWidgetId);
+        }
+      } catch (_) {
+        showToast('Error de conexión con el servidor. Inténtalo nuevamente en unos segundos.');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalBtnText;
+        }
+      }
     });
   }
 

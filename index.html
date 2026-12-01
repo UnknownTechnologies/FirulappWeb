@@ -4,9 +4,44 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Firulapp: la plataforma integral que conecta tutores de mascotas con veterinarias, groomistas, paseadores y hoteles verificados con monitoreo en vivo e IA." />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#7713B5" />
+  <link rel="canonical" href="https://firulapp.com/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Firulapp" />
+  <meta property="og:title" content="Firulapp — Todo el cuidado de tu mascota en un solo lugar" />
+  <meta property="og:description" content="Conecta con veterinarias, groomistas, paseadores y hoteles verificados en Guatemala. Monitoreo en vivo, tienda Click &amp; Collect e IA veterinaria firulAIs." />
+  <meta property="og:url" content="https://firulapp.com/" />
+  <meta property="og:image" content="https://firulapp.com/assets/images/logo_app.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Firulapp — Todo el cuidado de tu mascota en un solo lugar" />
+  <meta name="twitter:description" content="Veterinarias, groomistas, paseadores, hoteles verificados y tienda de mascotas en Guatemala." />
+  <meta name="twitter:image" content="https://firulapp.com/assets/images/logo_app.png" />
   <title>Firulapp — Todo el cuidado de tu mascota en un solo lugar</title>
   <link rel="icon" type="image/png" href="assets/images/logo_app.png" />
   <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://www.google.com/recaptcha/api.js?onload=onFirulappRecaptchaLoad&render=explicit" async defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "name": "Firulapp",
+        "url": "https://firulapp.com",
+        "logo": "https://firulapp.com/assets/images/logo_app.png",
+        "description": "Plataforma integral B2B2C para el cuidado de mascotas en Guatemala: veterinarias, groomistas, paseadores, hoteles y tienda."
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "Firulapp",
+        "applicationCategory": "LifestyleApplication",
+        "operatingSystem": "Android, iOS, Web",
+        "url": "https://firulapp.com"
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <!-- Barra superior de progreso de lectura -->
@@ -539,13 +574,17 @@
         </div>
 
         <form class="contact-form" id="contactForm">
-          <input type="text" id="contactName" placeholder="Tu nombre o nombre de tu clínica" required />
-          <input type="email" id="contactEmail" placeholder="Correo electrónico" required />
+          <input type="text" id="contactName" maxlength="150" placeholder="Tu nombre o nombre de tu clínica" required />
+          <input type="email" id="contactEmail" maxlength="180" placeholder="Correo electrónico" required />
+          <input type="tel" id="contactPhone" maxlength="40" placeholder="Teléfono o WhatsApp (opcional)" />
           <select id="contactType">
-            <option value="tutor">Soy tutor de mascota (App Móvil)</option>
             <option value="clinica">Soy veterinaria / groomista / hotel (B2B)</option>
+            <option value="tutor">Soy tutor de mascota (App Móvil)</option>
           </select>
-          <button type="submit" class="btn btn-teal">Solicitar Acceso</button>
+          <textarea id="contactMessage" maxlength="1000" rows="3" placeholder="Cuéntanos sobre tu clínica, sucursales o consulta (opcional)"></textarea>
+          <input type="text" id="contactWebsite" name="website" class="contact-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <div id="recaptchaContainer" class="recaptcha-box"></div>
+          <button type="submit" id="contactSubmitBtn" class="btn btn-teal">Solicitar Acceso</button>
         </form>
       </div>
     </div>
