@@ -4,10 +4,14 @@
  */
 
 (function () {
-  const API_BASE =
-    window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+  async function resolveApiBase() {
+    if (window.FirulappConfig && typeof window.FirulappConfig.getApiBase === 'function') {
+      return window.FirulappConfig.getApiBase();
+    }
+    return window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
       ? 'http://localhost:5165/api'
       : 'https://vinicio973-001-site5.ftempurl.com/api';
+  }
 
   document.addEventListener('DOMContentLoaded', () => {
     const grid = document.getElementById('globalStoreGrid');
@@ -53,7 +57,8 @@
       const timer = setTimeout(() => controller.abort(), 8000);
 
       try {
-        const resp = await fetch(`${API_BASE}/Public/tienda/buscar?${params.toString()}`, {
+        const apiBase = await resolveApiBase();
+        const resp = await fetch(`${apiBase}/Public/tienda/buscar?${params.toString()}`, {
           signal: controller.signal
         });
         clearTimeout(timer);
