@@ -189,10 +189,14 @@ document.addEventListener('DOMContentLoaded', () => {
   // =========================================================================
   // 6. Formulario de Contacto (Partnership Requests + Google reCAPTCHA)
   // =========================================================================
-  const API_BASE =
-    window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+  async function resolveApiBase() {
+    if (window.FirulappConfig && typeof window.FirulappConfig.getApiBase === 'function') {
+      return window.FirulappConfig.getApiBase();
+    }
+    return window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
       ? 'http://localhost:5165/api'
       : 'https://vinicio973-001-site5.ftempurl.com/api';
+  }
 
   let toastTimeout;
   function showToast(message) {
@@ -228,7 +232,8 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   if (contactForm) {
-    fetch(`${API_BASE}/Public/contacto/config`)
+    resolveApiBase()
+      .then((apiBase) => fetch(`${apiBase}/Public/contacto/config`))
       .then((res) => (res.ok ? res.json() : null))
       .then((payload) => {
         const cfg = payload?.data;
@@ -274,7 +279,8 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       try {
-        const response = await fetch(`${API_BASE}/Public/partnership-requests`, {
+        const apiBase = await resolveApiBase();
+        const response = await fetch(`${apiBase}/Public/partnership-requests`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
