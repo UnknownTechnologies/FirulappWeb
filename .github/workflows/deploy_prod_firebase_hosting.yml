@@ -1,9 +1,6 @@
-name: Deploy FirulappWeb to Firebase Hosting (Producción)
+name: Deploy FirulappWeb to Firebase Hosting (Manual Backup)
 
 on:
-  push:
-    branches:
-      - produccion
   workflow_dispatch:
 
 concurrency:
