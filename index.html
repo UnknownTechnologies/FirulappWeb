@@ -6,9 +6,7 @@
   <meta name="description" content="Firulapp: la plataforma integral que conecta tutores de mascotas con veterinarias, groomistas, paseadores y hoteles verificados con monitoreo en vivo e IA." />
   <title>Firulapp — Todo el cuidado de tu mascota en un solo lugar</title>
   <link rel="icon" type="image/png" href="assets/images/logo_app.png" />
-  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
   <link rel="stylesheet" href="css/styles.css" />
-  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" defer></script>
 </head>
 <body>
   <!-- Barra superior de progreso de lectura -->
@@ -23,8 +21,8 @@
 
     <ul class="nav-links" id="navLinks">
       <li><a href="#quienes-somos">Quiénes Somos</a></li>
-      <li><a href="#que-hacemos">Qué Hacemos</a></li>
-      <li><a href="#explorar">Explorar Mapa</a></li>
+      <li><a href="explorar.html">Explorar Mapa</a></li>
+      <li><a href="tienda.html">Tienda</a></li>
       <li><a href="#firulais">firulAIs</a></li>
       <li><a href="#clinicas">Para Clínicas</a></li>
       <li><a href="#planes">Planes</a></li>
@@ -315,111 +313,6 @@
   </section>
 
   <!-- ======================================================================
-       EXPLORADOR PÚBLICO DE VETERINARIAS Y MAPA INTERACTIVO (FEAT-081)
-       ====================================================================== -->
-  <section id="explorar" class="directory-section">
-    <div class="container">
-      <div class="section-header reveal">
-        <span class="section-tag">Directorio Público en Vivo</span>
-        <h2>Explora veterinarias, groomistas, paseadores y hoteles</h2>
-        <p>Encuentra centros verificados cerca de ti sin necesidad de tener la app instalada. Haz clic en cualquier marcador para ver horarios, servicios y ruta.</p>
-      </div>
-
-      <div class="dir-toolbar reveal">
-        <div class="dir-search-box">
-          <span class="dir-search-icon" aria-hidden="true">🔍</span>
-          <input
-            type="search"
-            id="directorySearch"
-            placeholder="Buscar veterinaria, sucursal, servicio o zona..."
-            aria-label="Buscar veterinaria o servicio"
-          />
-        </div>
-
-        <div class="dir-chips" role="tablist" aria-label="Filtrar por categoría">
-          <button type="button" class="dir-chip active" data-cat="todos">Todos</button>
-          <button type="button" class="dir-chip" data-cat="veterinaria">Veterinarias</button>
-          <button type="button" class="dir-chip" data-cat="grooming">Grooming</button>
-          <button type="button" class="dir-chip" data-cat="paseo">Paseadores</button>
-          <button type="button" class="dir-chip" data-cat="hotel">Hotel</button>
-        </div>
-
-        <div class="dir-actions">
-          <button type="button" class="btn btn-teal dir-near-btn" id="directoryNearMeBtn">📍 Cerca de mí</button>
-        </div>
-      </div>
-
-      <div class="dir-status-bar">
-        <span class="dir-count-pill" id="directoryCountBadge">Cargando...</span>
-        <span class="dir-source-pill" id="directorySourceBadge">Conectando...</span>
-      </div>
-
-      <div class="dir-layout reveal">
-        <div class="dir-list" id="directoryList" aria-live="polite"></div>
-
-        <div class="dir-map-wrap">
-          <div id="firulappDirectoryMap" class="dir-map" aria-label="Mapa interactivo de veterinarias y servicios Firulapp"></div>
-          <button type="button" class="dir-reset-btn" id="directoryResetMapBtn" title="Ver todos los marcadores">
-            Centrar mapa
-          </button>
-
-          <!-- Tarjeta resumida Glassmorphism sobre el mapa (estilo myMap.dart) -->
-          <div class="dir-glass-summary hidden" id="directoryGlassSummary" role="region" aria-label="Resumen de sucursal seleccionada"></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Modal Detalle Completo de Sucursal (estilo original Firulapp - VeterinariaProfileScreen) -->
-  <div class="dir-detail-backdrop hidden" id="directoryDetailModal" role="dialog" aria-modal="true" aria-labelledby="detailBranchTitle">
-    <div class="dir-detail-sheet">
-      <div class="dir-detail-header">
-        <div class="dir-detail-header-top">
-          <span class="dir-detail-company" id="detailCompanyName">Empresa</span>
-          <button type="button" class="dir-detail-close" id="detailModalCloseBtn" aria-label="Cerrar detalle">✕</button>
-        </div>
-        <h3 id="detailBranchTitle">Sucursal</h3>
-        <div class="dir-detail-badges" id="detailBadges"></div>
-        <div class="dir-detail-tabs" role="tablist">
-          <button type="button" class="dir-detail-tab active" data-tab="info" role="tab" aria-selected="true">Información y Servicios</button>
-          <button type="button" class="dir-detail-tab" data-tab="tienda" role="tab" aria-selected="false">🛍️ Tienda</button>
-        </div>
-      </div>
-
-      <div class="dir-detail-body">
-        <!-- Tab Información y Servicios -->
-        <div class="dir-detail-panel active" id="detailTabInfo">
-          <div class="dir-info-grid" id="detailInfoGrid"></div>
-          <h4 class="dir-subtitle">Servicios disponibles</h4>
-          <div class="dir-services-chips" id="detailServicesList"></div>
-          <div class="dir-detail-footer-actions">
-            <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-glass-purple" id="detailDirectionsBtn">📍 Cómo llegar</a>
-            <a href="#contacto" class="btn btn-teal" id="detailBookAppBtn">Agendar en Firulapp</a>
-          </div>
-        </div>
-
-        <!-- Tab Tienda (Búsqueda de productos dentro de la veterinaria) -->
-        <div class="dir-detail-panel" id="detailTabTienda">
-          <div class="dir-store-toolbar">
-            <div class="dir-search-box">
-              <span class="dir-search-icon" aria-hidden="true">🔍</span>
-              <input type="search" id="detailStoreSearch" placeholder="Buscar producto en esta veterinaria (ej. Bravecto, Pro Plan)..." aria-label="Buscar producto en tienda" />
-            </div>
-            <div class="dir-store-chips" id="detailStoreChips">
-              <button type="button" class="dir-chip active" data-store-cat="Todos">Todos</button>
-              <button type="button" class="dir-chip" data-store-cat="Alimento">Alimento</button>
-              <button type="button" class="dir-chip" data-store-cat="Farmacia">Farmacia</button>
-              <button type="button" class="dir-chip" data-store-cat="Higiene">Higiene</button>
-              <button type="button" class="dir-chip" data-store-cat="Accesorios">Accesorios</button>
-            </div>
-          </div>
-          <div class="dir-store-grid" id="detailStoreList"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ======================================================================
        SECCIÓN DESTACADA: firulAIs & MUÑECO 3D
        ====================================================================== -->
   <section id="firulais" class="ai-showcase">
@@ -679,9 +572,9 @@
           <ul>
             <li><a href="#quienes-somos">Quiénes Somos</a></li>
             <li><a href="#que-hacemos">Para Tutores</a></li>
-            <li><a href="#explorar">Explorar Mapa</a></li>
+            <li><a href="explorar.html">Explorar Mapa</a></li>
+            <li><a href="tienda.html">Tienda Global</a></li>
             <li><a href="#clinicas">Para Clínicas</a></li>
-            <li><a href="#firulais">firulAIs &amp; 3D</a></li>
           </ul>
         </div>
 
@@ -716,6 +609,5 @@
   <div class="firulapp-toast" id="firulappToast" role="status" aria-live="polite"></div>
 
   <script src="js/main.js"></script>
-  <script src="js/directory-map.js"></script>
 </body>
 </html>

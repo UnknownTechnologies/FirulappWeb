@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Busca productos, alimentos, farmacia y accesorios para tu mascota en todas las veterinarias afiliadas a Firulapp." />
+  <title>Tienda Global — Firulapp</title>
+  <link rel="icon" type="image/png" href="assets/images/logo_app.png" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="subpage-body">
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- Navbar Flotante Glassmorphism -->
+  <header class="navbar" id="navbar">
+    <a href="index.html#inicio" class="nav-brand">
+      <img src="assets/images/logo_app.png" alt="Logo oficial Firulapp" />
+      <span>Firul<span class="brand-accent">app</span></span>
+    </a>
+
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html#quienes-somos">Quiénes Somos</a></li>
+      <li><a href="explorar.html">Explorar Mapa</a></li>
+      <li><a href="tienda.html" class="nav-active">Tienda</a></li>
+      <li><a href="index.html#clinicas">Para Clínicas</a></li>
+      <li><a href="index.html#planes">Planes</a></li>
+    </ul>
+
+    <div class="nav-actions">
+      <a href="index.html#contacto" class="btn btn-teal">Únete a Firulapp</a>
+    </div>
+
+    <button class="nav-toggle" id="navToggle" aria-label="Abrir menú">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </header>
+
+  <main class="subpage-main">
+    <section class="directory-section subpage-store">
+      <div class="container">
+        <div class="subpage-header">
+          <div>
+            <span class="section-tag teal">Click &amp; Collect en Veterinarias</span>
+            <h1>Busca productos para tu mascota en tiendas cercanas</h1>
+            <p>Consulta precios y disponibilidad en tiempo real en todas las clínicas afiliadas antes de visitar o apartar en Firulapp.</p>
+          </div>
+          <a href="explorar.html" class="btn btn-glass-purple">🗺️ Ver Mapa de Clínicas →</a>
+        </div>
+
+        <div class="dir-toolbar">
+          <div class="dir-search-box">
+            <span class="dir-search-icon" aria-hidden="true">🔍</span>
+            <input
+              type="search"
+              id="globalStoreSearch"
+              placeholder="Buscar producto (ej. Bravecto, NexGard, Pro Plan, champú)..."
+              aria-label="Buscar producto global"
+            />
+          </div>
+
+          <div class="dir-chips" role="tablist" aria-label="Categoría de producto">
+            <button type="button" class="dir-chip active" data-global-cat="Todos">Todos</button>
+            <button type="button" class="dir-chip" data-global-cat="Alimento">Alimento</button>
+            <button type="button" class="dir-chip" data-global-cat="Farmacia">Farmacia</button>
+            <button type="button" class="dir-chip" data-global-cat="Higiene">Higiene</button>
+            <button type="button" class="dir-chip" data-global-cat="Accesorios">Accesorios</button>
+          </div>
+
+          <div class="dir-actions">
+            <button type="button" class="btn btn-teal dir-near-btn" id="globalStoreNearMeBtn">📍 Cerca de mí</button>
+          </div>
+        </div>
+
+        <div class="dir-status-bar">
+          <span class="dir-count-pill" id="globalStoreCountBadge">Cargando...</span>
+          <span class="dir-source-pill" id="globalStoreSourceBadge">Conectando...</span>
+        </div>
+
+        <div class="store-global-grid" id="globalStoreGrid" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom" style="border-top: none; padding-top: 0;">
+        <span>© 2026 Firulapp — UnknownTechnologies.</span>
+        <span><a href="index.html">Inicio</a> • <a href="explorar.html">Explorar Mapa</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="firulapp-toast" id="firulappToast" role="status" aria-live="polite"></div>
+
+  <script src="js/main.js"></script>
+  <script src="js/store-search.js"></script>
+</body>
+</html>

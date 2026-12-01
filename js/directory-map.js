@@ -604,6 +604,15 @@
           sourceBadge.classList.add('is-live');
         }
         renderAll();
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const targetSucursal = urlParams.get('sucursal');
+        if (targetSucursal) {
+          const found = allBranches.find((b) => String(b.publicId).toLowerCase() === targetSucursal.toLowerCase());
+          if (found) {
+            setTimeout(() => selectBranch(found.publicId, true), 350);
+          }
+        }
       } catch (_) {
         allBranches = [];
         if (sourceBadge) {
