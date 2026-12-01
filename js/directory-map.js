@@ -14,117 +14,6 @@
       ? 'http://localhost:5165/api'
       : 'https://vinicio973-001-site5.ftempurl.com/api';
 
-  // Fallback demostrativo si el backend aún no está desplegado o no responde
-  const FALLBACK_BRANCHES = [
-    {
-      publicId: 'demo-vet-z10',
-      nombre: 'Clínica Central Zona 10',
-      nombreEmpresa: 'PetCare Hospital Veterinario',
-      direccion: '12 Calle 4-55, Zona 10, Ciudad de Guatemala',
-      telefono: '+502 2233-4455',
-      latitud: 14.5995,
-      longitud: -90.514,
-      horario: '24/7 Urgencias',
-      tieneEmergencias247: true,
-      tieneHotel: true,
-      precioNocheHotel: 180,
-      ofreceRecogidaDomicilio: true,
-      tipoPrincipal: 'veterinaria',
-      categorias: ['Veterinaria', 'Grooming', 'Hotel'],
-      servicios: ['Consulta Médica', 'Urgencias 24/7', 'Baño y Grooming', 'Hotel Canino']
-    },
-    {
-      publicId: 'demo-groom-z9',
-      nombre: 'Grooming Studio Reforma',
-      nombreEmpresa: 'PeluCan Spa & Estética',
-      direccion: 'Av. Reforma 8-20, Zona 9, Ciudad de Guatemala',
-      telefono: '+502 2360-1122',
-      latitud: 14.607,
-      longitud: -90.5175,
-      horario: '09:00 - 18:00',
-      tieneEmergencias247: false,
-      tieneHotel: false,
-      precioNocheHotel: 0,
-      ofreceRecogidaDomicilio: true,
-      tipoPrincipal: 'grooming',
-      categorias: ['Grooming'],
-      servicios: ['Corte de Raza', 'Baño Medicado', 'Spa Relajante']
-    },
-    {
-      publicId: 'demo-walk-z16',
-      nombre: 'Paseos Caninos Cayalá',
-      nombreEmpresa: 'Huellas Walkers GT',
-      direccion: 'Paseo Cayalá, Zona 16, Ciudad de Guatemala',
-      telefono: '+502 5544-3322',
-      latitud: 14.614,
-      longitud: -90.485,
-      horario: '07:00 - 17:00',
-      tieneEmergencias247: false,
-      tieneHotel: false,
-      precioNocheHotel: 0,
-      ofreceRecogidaDomicilio: true,
-      tipoPrincipal: 'paseador',
-      categorias: ['Paseo'],
-      servicios: ['Paseo Individual 1h', 'Paseo Grupal', 'Tracking GPS en Vivo']
-    },
-    {
-      publicId: 'demo-hotel-z14',
-      nombre: 'Pet Hotel Las Américas',
-      nombreEmpresa: 'Oasis Mascotas Resort',
-      direccion: 'Av. Las Américas 14-30, Zona 14, Ciudad de Guatemala',
-      telefono: '+502 2412-8899',
-      latitud: 14.5855,
-      longitud: -90.519,
-      horario: '08:00 - 19:00',
-      tieneEmergencias247: false,
-      tieneHotel: true,
-      precioNocheHotel: 150,
-      ofreceRecogidaDomicilio: true,
-      tipoPrincipal: 'hotel',
-      categorias: ['Hotel', 'Grooming'],
-      servicios: ['Hospedaje Nocturno', 'Guardería Diurna', 'Streaming LiveKit']
-    }
-  ];
-
-  const FALLBACK_STORE_PRODUCTS = [
-    {
-      productoPublicId: 'demo-prod-1',
-      nombre: 'Bravecto 20–40 kg (Tableta Masticable)',
-      descripcion: 'Protección antipulgas y garrapatas por 12 semanas.',
-      categoria: 'Farmacia',
-      imagenUrl: null,
-      precio: 285.0,
-      disponible: true
-    },
-    {
-      productoPublicId: 'demo-prod-2',
-      nombre: 'Pro Plan Adulto Razas Medianas 3 kg',
-      descripcion: 'Alimento completo con OptiHealth para perros adultos.',
-      categoria: 'Alimento',
-      imagenUrl: null,
-      precio: 215.0,
-      disponible: true
-    },
-    {
-      productoPublicId: 'demo-prod-3',
-      nombre: 'Champú Medicado Clorhexidina 250 ml',
-      descripcion: 'Cuidado dermatológico suave para piel sensible.',
-      categoria: 'Higiene',
-      imagenUrl: null,
-      precio: 95.0,
-      disponible: true
-    },
-    {
-      productoPublicId: 'demo-prod-4',
-      nombre: 'Arnés Ergonómico Reflectivo Talla M',
-      descripcion: 'Ajuste cómodo anti-tirones para paseos seguros.',
-      categoria: 'Accesorios',
-      imagenUrl: null,
-      precio: 135.0,
-      disponible: true
-    }
-  ];
-
   // SVGs fieles a los iconos de Flutter (myMap.dart)
   const MARKER_ICONS = {
     veterinaria:
@@ -203,11 +92,33 @@
         .replace(/'/g, '&#39;');
     }
 
+    function inferirCategoriasCliente(raw) {
+      if (Array.isArray(raw.categorias) && raw.categorias.length) {
+        return raw.categorias;
+      }
+      const servicios = Array.isArray(raw.servicios) ? raw.servicios : [];
+      const texto = `${raw.nombre || ''} ${raw.nombreEmpresa || ''} ${servicios.join(' ')}`.toLowerCase();
+      const cats = [];
+      if (/vet|clínic|clinic|hospital|médic|medic|consulta|vacun|cirug/.test(texto)) cats.push('Veterinaria');
+      if (/groom|baño|bano|estétic|estetic|corte|peluquer|spa/.test(texto)) cats.push('Grooming');
+      if (/paseo|paseador|caminata|walker/.test(texto)) cats.push('Paseo');
+      if (raw.tieneHotel || /hotel|hospedaje|guarder|pensión|pension/.test(texto)) cats.push('Hotel');
+      if (cats.length === 0) cats.push('Veterinaria');
+      return cats;
+    }
+
     function normalizeBranch(raw) {
-      const categorias = Array.isArray(raw.categorias) && raw.categorias.length
-        ? raw.categorias
-        : ['Veterinaria'];
-      const tipo = (raw.tipoPrincipal || categorias[0] || 'veterinaria').toLowerCase();
+      const categorias = inferirCategoriasCliente(raw);
+      const firstCat = (categorias[0] || 'veterinaria').toLowerCase();
+      const inferredTipo =
+        firstCat === 'grooming'
+          ? 'grooming'
+          : firstCat === 'paseo'
+            ? 'paseador'
+            : firstCat === 'hotel'
+              ? 'hotel'
+              : 'veterinaria';
+      const tipo = (raw.tipoPrincipal || inferredTipo).toLowerCase();
       return {
         publicId: raw.publicId,
         nombre: raw.nombre || 'Sucursal Firulapp',
@@ -287,6 +198,9 @@
       wrapper.className = `firulapp-marker${isSelected ? ' is-selected' : ''}`;
       wrapper.setAttribute('aria-label', `${branch.nombre} (${branch.nombreEmpresa})`);
 
+      const inner = document.createElement('span');
+      inner.className = 'firulapp-marker-inner';
+
       const pin = document.createElement('span');
       pin.className = `firulapp-marker-pin type-${branch.tipoPrincipal}`;
       pin.innerHTML = MARKER_ICONS[branch.tipoPrincipal] || MARKER_ICONS.veterinaria;
@@ -295,8 +209,9 @@
       label.className = 'firulapp-marker-label';
       label.textContent = branch.nombre;
 
-      wrapper.appendChild(pin);
-      wrapper.appendChild(label);
+      inner.appendChild(pin);
+      inner.appendChild(label);
+      wrapper.appendChild(inner);
 
       wrapper.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -432,24 +347,27 @@
       detailStoreList.innerHTML = '<p class="dir-store-empty">Cargando catálogo de tienda...</p>';
 
       try {
-        if (String(branch.publicId).startsWith('demo-')) {
-          throw new Error('Demo branch');
-        }
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 5000);
+        const timer = setTimeout(() => controller.abort(), 7000);
         const resp = await fetch(`${API_BASE}/Public/directorio/${encodeURIComponent(branch.publicId)}/tienda`, {
           signal: controller.signal
         });
         clearTimeout(timer);
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const json = await resp.json();
-        const list = Array.isArray(json?.data) ? json.data : [];
-        currentStoreProducts = list.length > 0 ? list : FALLBACK_STORE_PRODUCTS;
-      } catch (_) {
-        currentStoreProducts = FALLBACK_STORE_PRODUCTS;
-      }
+        currentStoreProducts = Array.isArray(json?.data) ? json.data : [];
 
-      renderStoreProducts();
+        if (currentStoreProducts.length === 0) {
+          detailStoreList.innerHTML =
+            '<p class="dir-store-empty">Esta sucursal aún no tiene productos publicados en su tienda.</p>';
+          return;
+        }
+        renderStoreProducts();
+      } catch (_) {
+        currentStoreProducts = [];
+        detailStoreList.innerHTML =
+          '<p class="dir-store-empty">No se pudo cargar la tienda en este momento. Intenta de nuevo en unos segundos.</p>';
+      }
     }
 
     function openBranchDetailModal(branch, initialTab = 'info') {
@@ -649,38 +567,60 @@
       renderMarkers(branches);
     }
 
-    async function loadDirectory() {
+    async function fetchDirectoryEndpoint(path) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8000);
       try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 5500);
-        const resp = await fetch(`${API_BASE}/Public/directorio`, { signal: controller.signal });
-        clearTimeout(timer);
-
+        const resp = await fetch(`${API_BASE}${path}`, { signal: controller.signal });
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const json = await resp.json();
         const items = Array.isArray(json?.data) ? json.data : [];
-
-        const validItems = items
+        return items
           .map(normalizeBranch)
           .filter((b) => Number.isFinite(b.latitud) && Number.isFinite(b.longitud));
+      } finally {
+        clearTimeout(timer);
+      }
+    }
 
-        if (validItems.length > 0) {
-          allBranches = validItems;
-          if (sourceBadge) {
-            sourceBadge.textContent = 'Directorio en vivo';
-            sourceBadge.classList.add('is-live');
-          }
-          renderAll();
-          return;
+    async function loadDirectory() {
+      if (sourceBadge) {
+        sourceBadge.textContent = 'Cargando directorio real...';
+        sourceBadge.classList.remove('is-live');
+      }
+
+      try {
+        let validItems = [];
+        try {
+          validItems = await fetchDirectoryEndpoint('/Public/directorio');
+        } catch (_) {
+          // Respaldo con endpoint real de sucursales activas si /Public/directorio aún no está actualizado
+          validItems = await fetchDirectoryEndpoint('/Cita/sucursales');
         }
-        throw new Error('Directorio vacío o sin coordenadas');
-      } catch (_) {
-        allBranches = FALLBACK_BRANCHES.map(normalizeBranch);
+
+        allBranches = validItems;
         if (sourceBadge) {
-          sourceBadge.textContent = 'Vista previa de demostración';
-          sourceBadge.classList.remove('is-live');
+          sourceBadge.textContent = 'Directorio en vivo';
+          sourceBadge.classList.add('is-live');
         }
         renderAll();
+      } catch (_) {
+        allBranches = [];
+        if (sourceBadge) {
+          sourceBadge.textContent = 'Sin conexión con el servidor';
+          sourceBadge.classList.remove('is-live');
+        }
+        if (countBadge) countBadge.textContent = '0 lugares';
+        listContainer.innerHTML = `
+          <div class="dir-empty">
+            <p>No se pudieron obtener las sucursales en vivo de Firulapp.</p>
+            <button type="button" class="btn btn-teal" id="dirRetryLoadBtn">Reintentar</button>
+          </div>
+        `;
+        const retryBtn = document.getElementById('dirRetryLoadBtn');
+        if (retryBtn) {
+          retryBtn.addEventListener('click', loadDirectory);
+        }
       }
     }
 
