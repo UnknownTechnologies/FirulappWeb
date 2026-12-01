@@ -9,10 +9,14 @@
   const DEFAULT_CENTER = [-90.5133, 14.6099]; // Ciudad de Guatemala
   const DEFAULT_ZOOM = 12.2;
 
-  const API_BASE =
-    window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+  async function resolveApiBase() {
+    if (window.FirulappConfig && typeof window.FirulappConfig.getApiBase === 'function') {
+      return window.FirulappConfig.getApiBase();
+    }
+    return window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
       ? 'http://localhost:5165/api'
       : 'https://vinicio973-001-site5.ftempurl.com/api';
+  }
 
   // SVGs fieles a los iconos de Flutter (myMap.dart)
   const MARKER_ICONS = {
@@ -347,9 +351,10 @@
       detailStoreList.innerHTML = '<p class="dir-store-empty">Cargando catálogo de tienda...</p>';
 
       try {
+        const apiBase = await resolveApiBase();
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 7000);
-        const resp = await fetch(`${API_BASE}/Public/directorio/${encodeURIComponent(branch.publicId)}/tienda`, {
+        const resp = await fetch(`${apiBase}/Public/directorio/${encodeURIComponent(branch.publicId)}/tienda`, {
           signal: controller.signal
         });
         clearTimeout(timer);
@@ -568,10 +573,11 @@
     }
 
     async function fetchDirectoryEndpoint(path) {
+      const apiBase = await resolveApiBase();
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 8000);
       try {
-        const resp = await fetch(`${API_BASE}${path}`, { signal: controller.signal });
+        const resp = await fetch(`${apiBase}${path}`, { signal: controller.signal });
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const json = await resp.json();
         const items = Array.isArray(json?.data) ? json.data : [];
