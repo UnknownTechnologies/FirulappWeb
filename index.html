@@ -19,7 +19,7 @@
   <meta name="twitter:image" content="https://firulapp.com/assets/images/logo_app.png" />
   <title>Firulapp — Todo el cuidado de tu mascota en un solo lugar</title>
   <link rel="icon" type="image/png" href="assets/images/logo_app.png" />
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/styles.css?v=20261201-2" />
   <script src="https://www.google.com/recaptcha/api.js?onload=onFirulappRecaptchaLoad&render=explicit" async defer></script>
   <script type="application/ld+json">
   {
@@ -350,7 +350,7 @@
   <!-- ======================================================================
        SECCIÓN DESTACADA: TIENDA FIRULAPP (B2C & B2B)
        ====================================================================== -->
-  <section id="tienda">
+  <section id="tienda" class="store-section">
     <div class="parallax-layer" aria-hidden="true">
       <div class="float-shape section-shape-blob" style="top: 8%; left: -80px;" data-parallax data-speed="0.18"></div>
       <span class="float-shape shape-paw" style="bottom: 10%; right: 4%; color: var(--primary-pink); opacity: 0.08;" data-parallax data-speed="-0.16">🛍️</span>
@@ -363,42 +363,165 @@
         <p>Conectamos el inventario real de veterinarias y comercios con tutores que buscan alimento, farmacia, higiene y accesorios al mejor precio.</p>
       </div>
 
+      <!-- Flujo intuitivo de 3 pasos -->
+      <div class="store-steps-bar reveal" aria-label="Cómo funciona Tienda Firulapp">
+        <div class="store-step-pill">
+          <span class="store-step-num">1</span>
+          <div>
+            <strong>Busca en vivo</strong>
+            <span>Stock y distancia real en km</span>
+          </div>
+        </div>
+        <div class="store-step-pill">
+          <span class="store-step-num">2</span>
+          <div>
+            <strong>Paga o aparta</strong>
+            <span>Billetera 1-clic, ACH 0% o mostrador</span>
+          </div>
+        </div>
+        <div class="store-step-pill">
+          <span class="store-step-num">3</span>
+          <div>
+            <strong>Recoge sin filas</strong>
+            <span>O anéxalo a tu cita / hotel</span>
+          </div>
+        </div>
+      </div>
+
       <div class="store-showcase-grid">
+        <!-- Tarjeta B2C: Tutores -->
         <article class="store-card store-card-b2c reveal">
           <div class="store-card-header">
-            <div class="feature-icon icon-teal">🛍️</div>
+            <div class="store-card-icon b2c" aria-hidden="true">🛍️</div>
             <div>
               <span class="store-audience-badge b2c">Para Tutores · B2C</span>
               <h3>Encuentra, aparta y recoge sin filas</h3>
             </div>
           </div>
-          <p>Consulta disponibilidad real en múltiples clínicas desde un solo buscador sin tener que preguntar sucursal por sucursal.</p>
-          <ul class="store-checklist">
-            <li><span class="store-check">✓</span> <strong>Búsqueda Global en Vivo:</strong> compara precio exacto y distancia en km (Bravecto, NexGard, Pro Plan y más).</li>
-            <li><span class="store-check">✓</span> <strong>Pago Flexible:</strong> paga en 1 clic con Billetera Firulapp / ACH 0% o aparta para pagar en mostrador.</li>
-            <li><span class="store-check">✓</span> <strong>Cross-Selling Inteligente:</strong> anexa productos a una cita o estadía de hotel para recibirlos con el piloto.</li>
-          </ul>
+
+          <p class="store-card-lead">Consulta disponibilidad real en múltiples clínicas desde un solo buscador, sin preguntar sucursal por sucursal.</p>
+
+          <!-- Vista previa visual estilo app -->
+          <div class="store-mini-preview" aria-label="Vista previa del buscador de tienda">
+            <div class="store-mini-search">
+              <span aria-hidden="true">🔍</span>
+              <span class="store-mini-query">Bravecto 10–20 kg · Cerca de ti</span>
+              <span class="store-mini-live">En vivo</span>
+            </div>
+            <div class="store-mini-cats">
+              <span class="active">💊 Farmacia</span>
+              <span>🦴 Alimento</span>
+              <span>🧴 Higiene</span>
+              <span>🎾 Accesorios</span>
+            </div>
+            <div class="store-mini-items">
+              <div class="store-mini-item">
+                <div class="store-mini-thumb">💊</div>
+                <div class="store-mini-info">
+                  <strong>Bravecto Masticable</strong>
+                  <small>Clínica Huellitas · 0.8 km</small>
+                </div>
+                <div class="store-mini-price">
+                  <strong>Q245.00</strong>
+                  <span>Pick-up hoy</span>
+                </div>
+              </div>
+              <div class="store-mini-item">
+                <div class="store-mini-thumb">🦴</div>
+                <div class="store-mini-info">
+                  <strong>Pro Plan Adulto 3 kg</strong>
+                  <small>Vet San Lucas · 1.4 km</small>
+                </div>
+                <div class="store-mini-price">
+                  <strong>Q198.00</strong>
+                  <span>Disponible</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="store-benefit-list">
+            <div class="store-benefit-item">
+              <span class="store-benefit-badge" aria-hidden="true">📍</span>
+              <div>
+                <strong>Precio exacto y distancia en km</strong>
+                <p>Compara inventario real entre veterinarias cercanas al instante.</p>
+              </div>
+            </div>
+            <div class="store-benefit-item">
+              <span class="store-benefit-badge" aria-hidden="true">💳</span>
+              <div>
+                <strong>Pago flexible a tu medida</strong>
+                <p>Paga en 1 clic con Billetera / ACH 0% o aparta para pagar en mostrador.</p>
+              </div>
+            </div>
+            <div class="store-benefit-item">
+              <span class="store-benefit-badge" aria-hidden="true">🚗</span>
+              <div>
+                <strong>Cross-selling con tus reservas</strong>
+                <p>Anexa productos a una cita o estadía de hotel para recibirlos con el piloto.</p>
+              </div>
+            </div>
+          </div>
+
           <div class="store-card-actions">
-            <a href="tienda.html" class="btn btn-primary">Explorar Tienda en Vivo</a>
+            <a href="tienda.html" class="btn btn-primary store-cta-full">Explorar Tienda en Vivo</a>
           </div>
         </article>
 
+        <!-- Tarjeta B2B: Empresas -->
         <article class="store-card store-card-b2b reveal">
           <div class="store-card-header">
-            <div class="feature-icon store-icon-light">🏪</div>
+            <div class="store-card-icon b2b" aria-hidden="true">🏪</div>
             <div>
               <span class="store-audience-badge b2b">Para Empresas · B2B</span>
               <h3>Tu vitrina digital por sucursal en minutos</h3>
             </div>
           </div>
-          <p>Expone tu catálogo comercial ante tutores geolocalizados cerca de tu clínica y aumenta el ticket promedio de cada visita.</p>
-          <ul class="store-checklist">
-            <li><span class="store-check">✓</span> <strong>Catálogo Categorizado:</strong> alimentos, farmacia, higiene y accesorios con control de stock por sede.</li>
-            <li><span class="store-check">✓</span> <strong>Órdenes Pick-up en Tiempo Real:</strong> gestiona pedidos desde tu panel de Reservas con alertas SignalR.</li>
-            <li><span class="store-check">✓</span> <strong>100% de tus Precios:</strong> recibe el monto íntegro de tus productos con liquidación automática al siguiente día hábil.</li>
-          </ul>
+
+          <p class="store-card-lead">Expone tu catálogo comercial ante tutores geolocalizados cerca de tu clínica y aumenta el ticket promedio de cada visita.</p>
+
+          <div class="store-b2b-highlights">
+            <div class="store-b2b-stat">
+              <strong>100%</strong>
+              <span>De tus precios</span>
+            </div>
+            <div class="store-b2b-stat">
+              <strong>24h</strong>
+              <span>Liquidación bancaria</span>
+            </div>
+            <div class="store-b2b-stat">
+              <strong>SignalR</strong>
+              <span>Alertas en vivo</span>
+            </div>
+          </div>
+
+          <div class="store-benefit-list">
+            <div class="store-benefit-item">
+              <span class="store-benefit-badge" aria-hidden="true">📦</span>
+              <div>
+                <strong>Catálogo categorizado por sede</strong>
+                <p>Alimentos, farmacia, higiene y accesorios con control de stock independiente por sucursal.</p>
+              </div>
+            </div>
+            <div class="store-benefit-item">
+              <span class="store-benefit-badge" aria-hidden="true">⚡</span>
+              <div>
+                <strong>Órdenes Pick-up en tiempo real</strong>
+                <p>Recibe y prepara pedidos desde tu panel de Reservas con notificaciones instantáneas.</p>
+              </div>
+            </div>
+            <div class="store-benefit-item">
+              <span class="store-benefit-badge" aria-hidden="true">🏦</span>
+              <div>
+                <strong>Liquidación directa sin intermediación</strong>
+                <p>Recibe el monto íntegro de tus productos al siguiente día hábil directo en tu cuenta bancaria.</p>
+              </div>
+            </div>
+          </div>
+
           <div class="store-card-actions">
-            <a href="#contacto" class="btn btn-teal">Publicar mi Catálogo</a>
+            <a href="#contacto" class="btn btn-teal store-cta-full">Publicar mi Catálogo</a>
           </div>
         </article>
       </div>
@@ -706,6 +829,6 @@
   <div class="firulapp-toast" id="firulappToast" role="status" aria-live="polite"></div>
 
   <script src="js/remote-config.js"></script>
-  <script src="js/main.js"></script>
+  <script src="js/main.js?v=20261201-2"></script>
 </body>
 </html>
