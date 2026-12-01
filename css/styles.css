@@ -484,6 +484,7 @@ button {
 
 .phone-frame {
   position: relative;
+  pointer-events: auto;
   width: 310px;
   border-radius: 42px;
   padding: 12px;
@@ -491,6 +492,12 @@ button {
   border: 2px solid rgba(255, 255, 255, 0.5);
   box-shadow: 0 32px 70px rgba(44, 0, 62, 0.36);
   backdrop-filter: blur(14px);
+}
+
+.phone-mascots-stage {
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
 }
 
 .phone-screen {

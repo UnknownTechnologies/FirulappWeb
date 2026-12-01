@@ -379,6 +379,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (mascotsStage) {
       mascotsStage.addEventListener('click', triggerHappy);
+      mascotsStage.addEventListener('touchstart', triggerHappy, { passive: true });
       mascotsStage.addEventListener('mouseleave', () => {
         targetLookAt = { x: 0, y: 0 };
       });
