@@ -5,6 +5,12 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(self), payment=()
   Cross-Origin-Opener-Policy: same-origin-allow-popups
 
+/favicon.ico
+  Cache-Control: public, max-age=86400
+
+/site.webmanifest
+  Cache-Control: public, max-age=86400
+
 /assets/*
   Cache-Control: public, max-age=2592000, immutable
 
