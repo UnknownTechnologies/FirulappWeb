@@ -10,6 +10,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: write
 
 concurrency:
   group: pages-qa
@@ -35,6 +36,15 @@ jobs:
 
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
+
+      - name: Limpiar artefactos github-pages previos del mismo run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ARTIFACT_IDS=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts" --jq '.artifacts[] | select(.name == "github-pages") | .id')
+          for id in $ARTIFACT_IDS; do
+            gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/${id}" || true
+          done
 
       - name: Empaquetar artefacto estático
         uses: actions/upload-pages-artifact@v3
