@@ -11,6 +11,12 @@
 /site.webmanifest
   Cache-Control: public, max-age=86400
 
+/assets/images/favicon-*
+  Cache-Control: public, max-age=86400
+
+/assets/images/apple-touch-icon.png
+  Cache-Control: public, max-age=86400
+
 /assets/*
   Cache-Control: public, max-age=2592000, immutable
 
