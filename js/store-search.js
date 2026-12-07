@@ -127,7 +127,12 @@
             typeof p.distanciaKm === 'number'
               ? `<span class="dir-dist-pill">a ${p.distanciaKm.toFixed(1)} km</span>`
               : '';
-          const priceStr = `Q${Number(p.precio || 0).toFixed(2)}`;
+          const priceStr = p.tieneVariantes && typeof p.precioMinimo === 'number'
+            ? `Desde Q${Number(p.precioMinimo).toFixed(2)} • ${(p.variantes || []).length} opciones`
+            : `Q${Number(p.precio || 0).toFixed(2)}`;
+          const variantsChips = p.tieneVariantes && Array.isArray(p.variantes) && p.variantes.length
+            ? `<div class="dir-store-variants">${p.variantes.slice(0, 4).map((v) => `<span class="dir-badge">${escapeHtml(v.nombreVariante)}</span>`).join('')}</div>`
+            : '';
           const mapHref = `explorar.html?sucursal=${encodeURIComponent(p.sucursalPublicId || '')}`;
 
           return `
@@ -144,6 +149,7 @@
                 </div>
               </div>
 
+              ${variantsChips}
               ${p.descripcion ? `<p class="dir-store-desc">${escapeHtml(p.descripcion)}</p>` : ''}
 
               <div class="store-global-seller">
