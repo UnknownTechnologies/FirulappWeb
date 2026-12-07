@@ -312,7 +312,7 @@
       }
 
       detailStoreList.innerHTML = filtered
-        .map((p) => {
+        .map((p, idx) => {
           const imgHtml = p.imagenUrl
             ? `<img src="${escapeHtml(p.imagenUrl)}" alt="${escapeHtml(p.nombre)}" loading="lazy" />`
             : '<div class="dir-store-placeholder">🐾</div>';
@@ -333,7 +333,7 @@
                 ${p.descripcion ? `<p class="dir-store-desc">${escapeHtml(p.descripcion)}</p>` : ''}
                 <div class="dir-store-bottom">
                   <strong class="dir-store-price">${priceStr}</strong>
-                  <a href="#contacto" class="dir-store-cta" id="storeReserveLink">Apartar en Firulapp</a>
+                  <button type="button" class="dir-store-cta js-guest-branch-buy" data-idx="${idx}" ${!p.disponible ? 'disabled' : ''}>🛒 Comprar / Apartar</button>
                 </div>
               </div>
             </article>
@@ -341,8 +341,19 @@
         })
         .join('');
 
-      detailStoreList.querySelectorAll('.dir-store-cta').forEach((link) => {
-        link.addEventListener('click', () => closeBranchDetailModal());
+      detailStoreList.querySelectorAll('.js-guest-branch-buy').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = filtered[Number(btn.dataset.idx)];
+          if (item && currentDetailBranch && window.FirulappGuest) {
+            closeBranchDetailModal();
+            window.FirulappGuest.openPickupCheckout({
+              ...item,
+              sucursalPublicId: currentDetailBranch.publicId,
+              nombreSucursal: currentDetailBranch.nombre,
+              nombreEmpresa: currentDetailBranch.nombreEmpresa
+            });
+          }
+        });
       });
     }
 
@@ -709,7 +720,15 @@
     }
 
     if (detailBookAppBtn) {
-      detailBookAppBtn.addEventListener('click', closeBranchDetailModal);
+      detailBookAppBtn.textContent = '📅 Reservar cita';
+      detailBookAppBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const branch = currentDetailBranch;
+        closeBranchDetailModal();
+        if (branch && window.FirulappGuest) {
+          window.FirulappGuest.openBookingModal(branch);
+        }
+      });
     }
 
     detailTabBtns.forEach((btn) => {
