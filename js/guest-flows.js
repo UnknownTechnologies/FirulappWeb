@@ -638,9 +638,23 @@
       const nombre = document.getElementById('gpNombre')?.value.trim();
       const telefono = document.getElementById('gpTelefono')?.value.trim();
       const correo = document.getElementById('gpCorreo')?.value.trim();
-      const nit = document.getElementById('gpNit')?.value.trim() || 'CF';
+      const rawNit = (document.getElementById('gpNit')?.value || '').trim().toUpperCase();
+      const nit = (!rawNit || rawNit === 'C/F' || rawNit === 'C.F.') ? 'CF' : rawNit;
       const otpCodigo = document.getElementById('gpOtpInput')?.value.trim();
       const website = document.getElementById('guestPickupWebsite')?.value;
+      const qtyVal = Math.max(1, parseInt(document.getElementById('gpQty')?.value || '1', 10));
+      const estTotal = Number(product?.precio || 0) * qtyVal;
+
+      if (nit !== 'CF' && !/^[A-Z0-9\-]{5,20}$/.test(nit)) {
+        statusEl.textContent = 'Ingresa un NIT válido (ej. 1234567-8) o CF.';
+        statusEl.className = 'guest-inline-msg error';
+        return;
+      }
+      if (estTotal > 2500 && nit === 'CF') {
+        statusEl.textContent = 'Por normativa SAT, compras mayores a Q2,500.00 requieren un NIT válido (no CF).';
+        statusEl.className = 'guest-inline-msg error';
+        return;
+      }
 
       if (!nombre || !telefono || !correo) {
         statusEl.textContent = 'Completa nombre, teléfono y correo.';
@@ -870,6 +884,10 @@
                 <label for="gbMascota">Nombre de tu mascota *</label>
                 <input type="text" id="gbMascota" maxlength="100" placeholder="Ej. Max" />
               </div>
+            </div>
+            <div class="guest-field">
+              <label for="gbNit">NIT para factura FEL (opcional)</label>
+              <input type="text" id="gbNit" maxlength="20" placeholder="CF por defecto (obligatorio > Q2,500)" />
             </div>
             <div class="guest-field">
               <label for="gbNotas">Motivo o notas adicionales (opcional)</label>
@@ -1113,6 +1131,10 @@
             correo: document.getElementById('gbCorreo')?.value.trim(),
             telefono: document.getElementById('gbTelefono')?.value.trim(),
             nombreMascota: document.getElementById('gbMascota')?.value.trim(),
+            nit: (() => {
+              const raw = (document.getElementById('gbNit')?.value || '').trim().toUpperCase();
+              return (!raw || raw === 'C/F' || raw === 'C.F.') ? 'CF' : raw;
+            })(),
             notas: document.getElementById('gbNotas')?.value.trim(),
             otpCodigo: requiereAnticipo ? null : otp,
             recaptchaToken,
