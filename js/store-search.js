@@ -116,7 +116,7 @@
       }
 
       grid.innerHTML = items
-        .map((p) => {
+        .map((p, idx) => {
           const imgHtml = p.imagenUrl
             ? `<img src="${escapeHtml(p.imagenUrl)}" alt="${escapeHtml(p.nombre)}" loading="lazy" />`
             : '<div class="dir-store-placeholder">🐾</div>';
@@ -163,12 +163,21 @@
 
               <div class="dir-card-actions">
                 <a href="${mapHref}" class="dir-card-detail-btn">🗺️ Ver en mapa</a>
-                <a href="index.html#contacto" class="dir-card-detail-btn store">Apartar en Firulapp</a>
+                <button type="button" class="dir-card-detail-btn store js-guest-buy-btn" data-idx="${idx}" ${!p.disponible ? 'disabled' : ''}>🛒 Comprar / Apartar</button>
               </div>
             </article>
           `;
         })
         .join('');
+
+      grid.querySelectorAll('.js-guest-buy-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = items[Number(btn.dataset.idx)];
+          if (item && window.FirulappGuest) {
+            window.FirulappGuest.openPickupCheckout(item, { from: 'tienda' });
+          }
+        });
+      });
     }
 
     if (searchInput) {
