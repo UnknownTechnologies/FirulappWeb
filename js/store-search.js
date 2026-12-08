@@ -174,7 +174,7 @@
         btn.addEventListener('click', () => {
           const item = items[Number(btn.dataset.idx)];
           if (item && window.FirulappGuest) {
-            window.FirulappGuest.openPickupCheckout(item);
+            window.FirulappGuest.openPickupCheckout(item, { from: 'tienda' });
           }
         });
       });
