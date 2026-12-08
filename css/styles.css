@@ -3446,6 +3446,71 @@ section {
   background: var(--gradient-diagonal);
 }
 
+/* Subpáginas dedicadas Guest (comprar.html / reservar.html - FIX-124) */
+.guest-page-wrap {
+  max-width: 1120px;
+}
+
+.guest-page-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.guest-page-card {
+  background: #FFFFFF;
+  border-radius: var(--radius-card);
+  padding: 26px;
+  box-shadow: var(--shadow-soft);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.guest-page-card .guest-pill-badge {
+  background: var(--gradient-diagonal);
+  align-self: flex-start;
+}
+
+.guest-page-card h3 {
+  font-size: 1.2rem;
+  color: var(--dark-purple-text);
+  margin: 0;
+}
+
+.guest-summary-aside {
+  position: sticky;
+  top: 96px;
+}
+
+.guest-summary-total {
+  border-top: 1px solid rgba(119, 19, 181, 0.14);
+  padding-top: 10px;
+  margin-top: 4px;
+  font-size: 1rem;
+}
+
+.guest-summary-total strong {
+  color: var(--primary-purple);
+  font-size: 1.15rem;
+}
+
+.guest-success-page-card {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+@media (max-width: 920px) {
+  .guest-page-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .guest-summary-aside {
+    position: static;
+  }
+}
+
 @media (max-width: 560px) {
   .guest-form-grid,
   .guest-method-grid {
@@ -3455,7 +3520,8 @@ section {
     border-radius: 22px;
   }
   .guest-modal-header,
-  .guest-modal-body {
+  .guest-modal-body,
+  .guest-page-card {
     padding: 18px;
   }
 }

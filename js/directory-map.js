@@ -351,7 +351,7 @@
               sucursalPublicId: currentDetailBranch.publicId,
               nombreSucursal: currentDetailBranch.nombre,
               nombreEmpresa: currentDetailBranch.nombreEmpresa
-            });
+            }, { from: 'explorar' });
           }
         });
       });
