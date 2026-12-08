@@ -115,6 +115,13 @@
     return window.grecaptcha.getResponse(activeRecaptchaWidgetId) || null;
   }
 
+  function resetRecaptcha() {
+    if (!recaptchaConfig.enabled || activeRecaptchaWidgetId === null) return;
+    if (window.grecaptcha && typeof window.grecaptcha.reset === 'function') {
+      window.grecaptcha.reset(activeRecaptchaWidgetId);
+    }
+  }
+
   function buildSuccessCardHtml({ badge, title, subtitle, rows, trackingUrl, magicToken, checkoutUrl, backUrl, backLabel }) {
     const rowsHtml = rows
       .map((r) => `<div class="guest-summary-row"><span>${escapeHtml(r.label)}</span><strong>${escapeHtml(r.value)}</strong></div>`)
@@ -158,6 +165,11 @@
       statusEl.className = 'guest-inline-msg error';
       return false;
     }
+    if (recaptchaConfig.enabled && !recaptchaToken) {
+      statusEl.textContent = 'Marca la casilla "No soy un robot" antes de solicitar el código.';
+      statusEl.className = 'guest-inline-msg error';
+      return false;
+    }
     btnEl.disabled = true;
     const origText = btnEl.textContent;
     btnEl.textContent = 'Enviando...';
@@ -171,15 +183,19 @@
         body: JSON.stringify({ correo, nombre, recaptchaToken, website })
       });
       const json = await resp.json();
+      resetRecaptcha();
       if (!resp.ok || json?.code !== 1) {
         statusEl.textContent = json?.message || 'No se pudo enviar el código.';
         statusEl.className = 'guest-inline-msg error';
         return false;
       }
-      statusEl.textContent = '✅ Código enviado a tu correo (revisa bandeja o spam).';
+      statusEl.textContent = recaptchaConfig.enabled
+        ? '✅ Código enviado a tu correo. Vuelve a marcar "No soy un robot" para confirmar.'
+        : '✅ Código enviado a tu correo (revisa bandeja o spam).';
       statusEl.className = 'guest-inline-msg ok';
       return true;
     } catch (_) {
+      resetRecaptcha();
       statusEl.textContent = 'Error de conexión al enviar el código.';
       statusEl.className = 'guest-inline-msg error';
       return false;
@@ -520,7 +536,15 @@
         statusEl.className = 'guest-inline-msg error';
         return;
       }
+      const recaptchaToken = getRecaptchaToken();
+      if (recaptchaConfig.enabled && !recaptchaToken) {
+        statusEl.textContent = 'Marca la casilla "No soy un robot" para continuar.';
+        statusEl.className = 'guest-inline-msg error';
+        return;
+      }
 
+      const otpStatusEl = document.getElementById('gpOtpStatus');
+      if (otpStatusEl) { otpStatusEl.textContent = ''; otpStatusEl.className = 'guest-inline-msg'; }
       submitBtn.disabled = true;
       const origLabel = submitBtn.textContent;
       submitBtn.textContent = 'Procesando pedido...';
@@ -548,7 +572,7 @@
               productoVariantePublicId: selectedVariant ? selectedVariant.variantePublicId : null
             }],
             otpCodigo: paymentMethod === 'PagoEnTienda' ? otpCodigo : null,
-            recaptchaToken: getRecaptchaToken(),
+            recaptchaToken,
             website,
             successUrl: trackingBase,
             cancelUrl: trackingBase
@@ -557,6 +581,7 @@
 
         const json = await resp.json();
         if (!resp.ok || json?.code !== 1 || !json?.data) {
+          resetRecaptcha();
           statusEl.textContent = json?.message || 'No se pudo procesar tu pedido.';
           statusEl.className = 'guest-inline-msg error';
           submitBtn.disabled = false;
@@ -939,7 +964,15 @@
         msg.className = 'guest-inline-msg error';
         return;
       }
+      const recaptchaToken = getRecaptchaToken();
+      if (recaptchaConfig.enabled && !recaptchaToken) {
+        msg.textContent = 'Marca la casilla "No soy un robot" para continuar.';
+        msg.className = 'guest-inline-msg error';
+        return;
+      }
 
+      const otpStatusEl = document.getElementById('gbOtpStatus');
+      if (otpStatusEl) { otpStatusEl.textContent = ''; otpStatusEl.className = 'guest-inline-msg'; }
       btn.disabled = true;
       btn.textContent = requiereAnticipo ? 'Generando pago...' : 'Reservando...';
       msg.textContent = '';
@@ -962,7 +995,7 @@
             nombreMascota: document.getElementById('gbMascota')?.value.trim(),
             notas: document.getElementById('gbNotas')?.value.trim(),
             otpCodigo: requiereAnticipo ? null : otp,
-            recaptchaToken: getRecaptchaToken(),
+            recaptchaToken,
             website: document.getElementById('gbWebsite')?.value,
             successUrl: trackingBase,
             cancelUrl: trackingBase
@@ -971,6 +1004,7 @@
 
         const json = await resp.json();
         if (!resp.ok || json?.code !== 1 || !json?.data) {
+          resetRecaptcha();
           msg.textContent = json?.message || 'No se pudo completar la reserva.';
           msg.className = 'guest-inline-msg error';
           btn.disabled = false;
