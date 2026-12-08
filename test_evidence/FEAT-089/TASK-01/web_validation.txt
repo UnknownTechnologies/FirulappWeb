@@ -1,0 +1,1 @@
+FirulappWeb JS syntax OK (guest-flows.js, vendor/qrcode.min.js)

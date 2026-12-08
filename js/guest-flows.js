@@ -122,10 +122,125 @@
     }
   }
 
-  function buildSuccessCardHtml({ badge, title, subtitle, rows, trackingUrl, magicToken, checkoutUrl, backUrl, backLabel }) {
+  function drawQrOnCanvas(canvas, text, sizePx, fgColor = '#2C003E') {
+    if (!canvas || !text || typeof window.qrcode !== 'function') return false;
+    try {
+      const qr = window.qrcode(0, 'M');
+      qr.addData(String(text));
+      qr.make();
+      const count = qr.getModuleCount();
+      const quietModules = 2;
+      const totalModules = count + quietModules * 2;
+      const ctx = canvas.getContext('2d');
+      canvas.width = sizePx;
+      canvas.height = sizePx;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, sizePx, sizePx);
+      const cell = sizePx / totalModules;
+      ctx.fillStyle = fgColor;
+      for (let r = 0; r < count; r += 1) {
+        for (let c = 0; c < count; c += 1) {
+          if (qr.isDark(r, c)) {
+            const x = Math.floor((c + quietModules) * cell);
+            const y = Math.floor((r + quietModules) * cell);
+            const w = Math.ceil((c + quietModules + 1) * cell) - x;
+            const h = Math.ceil((r + quietModules + 1) * cell) - y;
+            ctx.fillRect(x, y, w, h);
+          }
+        }
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function downloadPickupQrPng({ codigoPickup, sucursal, total }) {
+    if (!codigoPickup || typeof window.qrcode !== 'function') return;
+    const width = 680;
+    const height = 840;
+    const ticketCanvas = document.createElement('canvas');
+    ticketCanvas.width = width;
+    ticketCanvas.height = height;
+    const ctx = ticketCanvas.getContext('2d');
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, width, height);
+
+    const grad = ctx.createLinearGradient(0, 0, width, 130);
+    grad.addColorStop(0, '#7713B5');
+    grad.addColorStop(1, '#FB3E63');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, width, 130);
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 34px system-ui, -apple-system, sans-serif';
+    ctx.fillText('Firulapp • Click & Collect', width / 2, 62);
+    ctx.font = '20px system-ui, -apple-system, sans-serif';
+    ctx.fillText('Presenta este código QR al retirar tu pedido', width / 2, 100);
+
+    const qrCanvas = document.createElement('canvas');
+    drawQrOnCanvas(qrCanvas, codigoPickup, 440, '#2C003E');
+    ctx.drawImage(qrCanvas, (width - 440) / 2, 175);
+
+    ctx.fillStyle = '#7713B5';
+    ctx.font = 'bold 42px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillText(codigoPickup, width / 2, 675);
+
+    ctx.fillStyle = '#2C003E';
+    ctx.font = '600 22px system-ui, -apple-system, sans-serif';
+    if (sucursal) {
+      ctx.fillText(sucursal.slice(0, 42), width / 2, 730);
+    }
+    if (total != null && total !== '') {
+      ctx.fillStyle = '#009E89';
+      ctx.font = 'bold 24px system-ui, -apple-system, sans-serif';
+      ctx.fillText(`Total: Q${Number(total).toFixed(2)}`, width / 2, 772);
+    }
+
+    const link = document.createElement('a');
+    link.download = `firulapp-pickup-${codigoPickup.replace(/[^a-zA-Z0-9_-]/g, '')}.png`;
+    link.href = ticketCanvas.toDataURL('image/png');
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    showToast('Código QR descargado.');
+  }
+
+  function hydratePickupQrSlots(rootEl) {
+    if (!rootEl) return;
+    rootEl.querySelectorAll('.guest-qr-slot[data-qr-code]').forEach((slot) => {
+      const code = slot.getAttribute('data-qr-code') || '';
+      const sucursal = slot.getAttribute('data-qr-sucursal') || '';
+      const total = slot.getAttribute('data-qr-total') || '';
+      if (!code || typeof window.qrcode !== 'function') return;
+
+      slot.innerHTML = `
+        <div class="guest-qr-box">
+          <div class="guest-qr-canvas-wrap">
+            <canvas aria-label="Código QR de retiro ${escapeHtml(code)}"></canvas>
+          </div>
+          <div class="guest-qr-code-text">${escapeHtml(code)}</div>
+          <p class="guest-qr-hint">Presenta este QR o el código en sucursal para retirar tu pedido.</p>
+          <button type="button" class="btn btn-primary guest-qr-download-btn">⬇️ Descargar QR (.png)</button>
+        </div>
+      `;
+      const canvas = slot.querySelector('canvas');
+      drawQrOnCanvas(canvas, code, 376);
+      slot.querySelector('.guest-qr-download-btn')?.addEventListener('click', () => {
+        downloadPickupQrPng({ codigoPickup: code, sucursal, total });
+      });
+    });
+  }
+
+  function buildSuccessCardHtml({ badge, title, subtitle, rows, trackingUrl, magicToken, checkoutUrl, backUrl, backLabel, qrCode, qrSucursal, qrTotal }) {
     const rowsHtml = rows
       .map((r) => `<div class="guest-summary-row"><span>${escapeHtml(r.label)}</span><strong>${escapeHtml(r.value)}</strong></div>`)
       .join('');
+    const qrSlotHtml = qrCode
+      ? `<div class="guest-qr-slot" data-qr-code="${escapeHtml(qrCode)}" data-qr-sucursal="${escapeHtml(qrSucursal || '')}" data-qr-total="${escapeHtml(qrTotal != null ? String(qrTotal) : '')}"></div>`
+      : '';
     const checkoutBtn = checkoutUrl
       ? `<a href="${escapeHtml(checkoutUrl)}" class="btn btn-primary guest-btn-full">💳 Completar pago en Recurrente →</a>`
       : '';
@@ -144,6 +259,7 @@
           <h2>${escapeHtml(title)}</h2>
           <p class="guest-muted">${escapeHtml(subtitle)}</p>
         </div>
+        ${qrSlotHtml}
         <div class="guest-summary-card">${rowsHtml}</div>
         <div class="guest-actions-stack">
           ${checkoutBtn}
@@ -606,9 +722,13 @@
           trackingUrl: localTracking,
           magicToken: d.magicToken,
           checkoutUrl: d.checkoutUrl,
+          qrCode: d.codigoPickup,
+          qrSucursal: product.nombreSucursal || 'Sucursal Firulapp',
+          qrTotal: d.totalCobrar,
           backUrl: backHref,
           backLabel: from === 'explorar' ? '← Seguir explorando el mapa' : '← Seguir comprando en Tienda'
         });
+        hydratePickupQrSlots(root);
         root.scrollIntoView({ behavior: 'smooth', block: 'start' });
         showToast('¡Pedido Pick-up registrado!');
       } catch (_) {
@@ -1087,6 +1207,7 @@
             </div>
             <h2>${escapeHtml(d.nombreSucursal)}</h2>
             ${d.direccionSucursal ? `<p class="guest-muted">📍 ${escapeHtml(d.direccionSucursal)}</p>` : ''}
+            ${isPickup && d.codigoPickup ? `<div class="guest-qr-slot" data-qr-code="${escapeHtml(d.codigoPickup)}" data-qr-sucursal="${escapeHtml(d.nombreSucursal || '')}" data-qr-total="${escapeHtml(d.total != null ? String(d.total) : '')}"></div>` : ''}
             <div class="guest-summary-card">
               ${d.codigoPickup ? `<div class="guest-summary-row"><span>Código de retiro</span><strong>${escapeHtml(d.codigoPickup)}</strong></div>` : ''}
               ${d.nombreMascota ? `<div class="guest-summary-row"><span>Mascota</span><strong>${escapeHtml(d.nombreMascota)}</strong></div>` : ''}
@@ -1104,6 +1225,7 @@
             </div>
           </article>
         `;
+        hydratePickupQrSlots(container);
 
         document.getElementById('guestCancelReservationBtn')?.addEventListener('click', async () => {
           const btn = document.getElementById('guestCancelReservationBtn');
