@@ -3502,6 +3502,54 @@ section {
   margin: 0 auto;
 }
 
+.guest-qr-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 16px;
+  margin: 14px 0;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(119, 19, 181, 0.06), rgba(0, 191, 166, 0.06));
+  border: 1.5px dashed rgba(119, 19, 181, 0.28);
+  text-align: center;
+}
+
+.guest-qr-canvas-wrap {
+  padding: 12px;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(44, 0, 62, 0.1);
+  border: 1px solid rgba(119, 19, 181, 0.12);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.guest-qr-canvas-wrap canvas {
+  width: 188px;
+  height: 188px;
+  display: block;
+}
+
+.guest-qr-code-text {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--primary-purple);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.guest-qr-hint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #5b4b6b;
+}
+
+.guest-qr-download-btn {
+  margin-top: 2px;
+}
+
 @media (max-width: 920px) {
   .guest-page-grid {
     grid-template-columns: minmax(0, 1fr);
