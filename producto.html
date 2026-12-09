@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Consulta el detalle, presentaciones, reseñas verificadas y disponibilidad Click &amp; Collect en Firulapp." />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#7713B5" />
+  <title>Detalle del Producto — Firulapp</title>
+  <link rel="icon" href="favicon.ico?v=20261207" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="48x48" href="assets/images/favicon-48x48.png?v=20261207" />
+  <link rel="icon" type="image/png" sizes="96x96" href="assets/images/favicon-96x96.png?v=20261207" />
+  <link rel="icon" type="image/png" sizes="144x144" href="assets/images/favicon-144x144.png?v=20261207" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/images/favicon-192x192.png?v=20261207" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/images/apple-touch-icon.png?v=20261207" />
+  <link rel="manifest" href="site.webmanifest?v=20261207" />
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+  <link rel="stylesheet" href="css/styles.css?v=20261208-3" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" defer></script>
+</head>
+<body class="subpage-body">
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- Navbar Flotante Glassmorphism -->
+  <header class="navbar" id="navbar">
+    <a href="index.html#inicio" class="nav-brand">
+      <img src="assets/images/logo_app.png" alt="Logo oficial Firulapp" />
+      <span>Firul<span class="brand-accent">app</span></span>
+    </a>
+
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html#quienes-somos">Quiénes Somos</a></li>
+      <li><a href="explorar.html">Explorar Mapa</a></li>
+      <li><a href="tienda.html" class="nav-active">Tienda</a></li>
+      <li><a href="mi-reserva.html">Mi Reserva</a></li>
+      <li><a href="index.html#planes">Planes</a></li>
+    </ul>
+
+    <div class="nav-actions">
+      <a href="index.html#contacto" class="btn btn-teal">Únete a Firulapp</a>
+    </div>
+
+    <button class="nav-toggle" id="navToggle" aria-label="Abrir menú">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </header>
+
+  <main class="subpage-main">
+    <section class="directory-section subpage-store">
+      <div class="container guest-page-wrap">
+        <div class="subpage-header pdp-header-bar">
+          <div class="pdp-breadcrumb">
+            <span class="section-tag teal">Click &amp; Collect • Tienda Firulapp</span>
+            <p class="pdp-breadcrumb-sub">Revisa presentaciones, disponibilidad en sucursal y reseñas de otros tutores.</p>
+          </div>
+          <a href="tienda.html" class="btn btn-glass-purple" id="pdpBackBtn">← Volver a la tienda</a>
+        </div>
+
+        <div id="productDetailPageRoot" aria-live="polite">
+          <div class="guest-empty-card">Cargando detalle del producto...</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom" style="border-top: none; padding-top: 0;">
+        <span>© 2026 Firulapp — UnknownTechnologies.</span>
+        <span><a href="index.html">Inicio</a> • <a href="explorar.html">Explorar Mapa</a> • <a href="tienda.html">Tienda</a> • <a href="mi-reserva.html">Mi Reserva</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="firulapp-toast" id="firulappToast" role="status" aria-live="polite"></div>
+
+  <script src="js/remote-config.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/guest-flows.js?v=20261208-3"></script>
+</body>
+</html>

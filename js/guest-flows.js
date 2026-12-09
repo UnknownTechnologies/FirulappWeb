@@ -324,6 +324,26 @@
   /* ========================================================================
      NAVEGACIÓN HACIA SUBPÁGINAS DEDICADAS (FIX-124)
      ======================================================================== */
+  function openProductDetail(product, options) {
+    if (!product) {
+      showToast('Selecciona un producto primero.');
+      return;
+    }
+    try {
+      sessionStorage.setItem(STORAGE_PRODUCT_KEY, JSON.stringify(product));
+    } catch (_) {
+      // Continuar mediante query params
+    }
+    const sucursalId = product.sucursalPublicId || product.sucursalId || '';
+    const prodId = product.productoPublicId || product.productoSucursalPublicId || '';
+    const from = (options && options.from) || (window.location.pathname.includes('explorar') ? 'explorar' : 'tienda');
+    const qs = new URLSearchParams();
+    if (sucursalId) qs.set('sucursal', sucursalId);
+    if (prodId) qs.set('producto', prodId);
+    if (from) qs.set('from', from);
+    window.location.href = `producto.html?${qs.toString()}`;
+  }
+
   function openPickupCheckout(product, options) {
     if (!product) {
       showToast('Selecciona un producto primero.');
@@ -340,6 +360,8 @@
     const qs = new URLSearchParams();
     if (sucursalId) qs.set('sucursal', sucursalId);
     if (prodId) qs.set('producto', prodId);
+    if (options && options.varianteId) qs.set('variante', options.varianteId);
+    if (options && options.cantidad && Number(options.cantidad) > 1) qs.set('cantidad', String(options.cantidad));
     if (from) qs.set('from', from);
     window.location.href = `comprar.html?${qs.toString()}`;
   }
@@ -445,8 +467,12 @@
 
     const variantes = Array.isArray(product.variantes) ? product.variantes : [];
     const hasVariants = !!product.tieneVariantes && variantes.length > 0;
-    let selectedVariant = hasVariants ? (variantes.find((v) => v.existencia > 0) || variantes[0]) : null;
-    let qty = 1;
+    const preVarId = params.get('variante') || '';
+    const preQty = Math.max(1, Math.min(20, Number(params.get('cantidad') || 1) || 1));
+    let selectedVariant = hasVariants
+      ? (variantes.find((v) => v.variantePublicId === preVarId && v.existencia > 0) || variantes.find((v) => v.existencia > 0) || variantes[0])
+      : null;
+    let qty = preQty;
     let paymentMethod = 'RecurrenteCheckout';
 
     const variantHtml = hasVariants
@@ -1283,13 +1309,697 @@
     loadTracking(initialToken);
   }
 
+  /* ========================================================================
+     4. SUBPÁGINA PRODUCTO.HTML — DETALLE DE PRODUCTO, RESEÑAS Y RELACIONADOS (FIX-127)
+     ======================================================================== */
+  function renderStarsText(rating) {
+    const n = Math.max(1, Math.min(5, Math.round(Number(rating) || 0)));
+    return '★'.repeat(n) + '☆'.repeat(5 - n);
+  }
+
+  function formatReviewDate(dateStr) {
+    try {
+      const d = new Date(dateStr);
+      if (Number.isNaN(d.getTime())) return '';
+      return d.toLocaleDateString('es-GT', { year: 'numeric', month: 'short', day: 'numeric' });
+    } catch (_) {
+      return '';
+    }
+  }
+
+  async function initProductDetailPage() {
+    const root = document.getElementById('productDetailPageRoot');
+    if (!root) return;
+
+    const params = new URLSearchParams(window.location.search);
+    const productoParam = params.get('producto') || '';
+    const sucursalParam = params.get('sucursal') || '';
+    const from = params.get('from') || 'tienda';
+    const guestTokenParam = params.get('token') || '';
+
+    const backBtn = document.getElementById('pdpBackBtn');
+    if (backBtn) {
+      backBtn.href = from === 'explorar' && sucursalParam
+        ? `explorar.html?sucursal=${encodeURIComponent(sucursalParam)}`
+        : (from === 'explorar' ? 'explorar.html' : 'tienda.html');
+      backBtn.textContent = from === 'explorar' ? '← Volver al mapa' : '← Volver a la tienda';
+    }
+
+    if (!productoParam) {
+      root.innerHTML = `
+        <div class="guest-empty-card">
+          <h2>Selecciona un producto para ver su detalle</h2>
+          <p class="guest-muted">Explora nuestra tienda Click &amp; Collect para ver precios, presentaciones y reseñas.</p>
+          <a href="tienda.html" class="btn btn-primary">🛍️ Ir a Tienda Global →</a>
+        </div>
+      `;
+      return;
+    }
+
+    let detail = null;
+    try {
+      const api = await getApiBase();
+      const [resp] = await Promise.all([
+        fetch(`${api}/Public/tienda/productos/${encodeURIComponent(productoParam)}/detalle`),
+        loadRecaptchaConfig()
+      ]);
+      if (resp.ok) {
+        const json = await resp.json();
+        if (json?.code === 1 && json?.data) {
+          detail = json.data;
+        }
+      }
+    } catch (_) {
+      detail = null;
+    }
+
+    if (!detail) {
+      root.innerHTML = `
+        <div class="guest-empty-card">
+          <h2>Producto no encontrado</h2>
+          <p class="guest-muted">Este artículo ya no está disponible o el enlace es inválido.</p>
+          <a href="tienda.html" class="btn btn-primary">🛍️ Volver a Tienda Global →</a>
+        </div>
+      `;
+      return;
+    }
+
+    document.title = `${detail.nombre} — Firulapp`;
+
+    const variantes = Array.isArray(detail.variantes) ? detail.variantes : [];
+    const hasVariants = !!detail.tieneVariantes && variantes.length > 0;
+    let selectedVariant = hasVariants ? (variantes.find((v) => v.existencia > 0) || variantes[0]) : null;
+    let qty = 1;
+    let activeReviewTab = 'producto';
+    let selectedStars = 5;
+    let currentProductReviews = detail.resenasProducto || { calificacionPromedio: 0, totalResenas: 0, resenas: [] };
+    const branchReviews = detail.resenasSucursal || { calificacionPromedio: 0, totalResenas: 0, resenas: [] };
+    const related = Array.isArray(detail.productosRelacionados) ? detail.productosRelacionados : [];
+
+    const mapHref = `explorar.html?sucursal=${encodeURIComponent(detail.sucursalPublicId || '')}`;
+
+    function currentImage() {
+      return (selectedVariant && selectedVariant.imagenUrl) || detail.imagenUrl || '';
+    }
+
+    function currentPrice() {
+      return selectedVariant ? Number(selectedVariant.precio || 0) : Number(detail.precio || 0);
+    }
+
+    function currentAvailable() {
+      if (selectedVariant) return Number(selectedVariant.existencia || 0) > 0;
+      return !!detail.disponible;
+    }
+
+    function renderReviewsList(summary, emptyText) {
+      const list = Array.isArray(summary?.resenas) ? summary.resenas : [];
+      if (!list.length) {
+        return `<div class="guest-empty-card" style="padding: 20px;"><p class="guest-muted" style="margin:0;">${escapeHtml(emptyText)}</p></div>`;
+      }
+      return `
+        <div class="pdp-reviews-grid">
+          ${list.map((r) => `
+            <article class="pdp-review-card">
+              <div class="pdp-review-top">
+                <span class="pdp-review-author">${escapeHtml(r.autor || 'Cliente Firulapp')}</span>
+                <span class="pdp-review-stars" aria-label="${r.calificacion} de 5 estrellas">${renderStarsText(r.calificacion)}</span>
+              </div>
+              <p style="margin:0;color:#463858;font-size:0.93rem;line-height:1.5;">${escapeHtml(r.comentario || '')}</p>
+              <div class="pdp-review-meta">
+                ${r.verificada ? '<span class="pdp-review-badge">✓ Compra verificada</span>' : ''}
+                ${r.nombreSucursalCompra ? `<span>Sede: ${escapeHtml(r.nombreSucursalCompra)}</span>` : ''}
+                <span>${formatReviewDate(r.fecha)}</span>
+              </div>
+            </article>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderPage() {
+      const imgUrl = currentImage();
+      const avail = currentAvailable();
+      const priceVal = currentPrice();
+      const prodAvg = Number(currentProductReviews.calificacionPromedio || 0);
+      const prodCount = Number(currentProductReviews.totalResenas || 0);
+      const branchAvg = Number(branchReviews.calificacionPromedio || 0);
+      const branchCount = Number(branchReviews.totalResenas || 0);
+
+      root.innerHTML = `
+        <div class="pdp-hero-grid">
+          <div class="pdp-media-card">
+            <div class="pdp-media-frame" id="pdpMediaFrame">
+              ${imgUrl
+                ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(detail.nombre)}" />`
+                : '<div class="pdp-media-placeholder">🐾</div>'}
+            </div>
+            <div class="pdp-media-badges">
+              <span class="dir-badge">${escapeHtml(detail.categoria || 'Tienda')}</span>
+              <span class="dir-store-stock ${avail ? 'ok' : 'out'}">${avail ? 'Disponible para Pick-up' : 'Agotado'}</span>
+            </div>
+          </div>
+
+          <div class="pdp-info-card">
+            <h1 class="pdp-title">${escapeHtml(detail.nombre)}</h1>
+
+            <div class="pdp-rating-row">
+              <a href="#pdpResenasSection" class="pdp-rating-pill">
+                <span>★ ${prodCount > 0 ? prodAvg.toFixed(1) : 'Nuevo'}</span>
+                <span>(${prodCount} ${prodCount === 1 ? 'reseña de producto' : 'reseñas de producto'})</span>
+              </a>
+              ${branchCount > 0 ? `<span class="dir-badge">🏢 Sucursal: ★ ${branchAvg.toFixed(1)} (${branchCount})</span>` : ''}
+            </div>
+
+            <div class="pdp-price-block">
+              <strong class="pdp-price-main" id="pdpPriceMain">Q${priceVal.toFixed(2)}</strong>
+              ${hasVariants && typeof detail.precioMinimo === 'number' && typeof detail.precioMaximo === 'number' && detail.precioMinimo !== detail.precioMaximo
+                ? `<span class="pdp-price-range">Rango: Q${Number(detail.precioMinimo).toFixed(2)} – Q${Number(detail.precioMaximo).toFixed(2)}</span>`
+                : ''}
+            </div>
+
+            ${detail.descripcion
+              ? `<p class="pdp-description">${escapeHtml(detail.descripcion)}</p>`
+              : '<p class="pdp-description">Artículo disponible para retiro rápido en sucursal (Click &amp; Collect) con pago en línea o apartado en tienda.</p>'}
+
+            ${hasVariants ? `
+              <div class="pdp-variants-box">
+                <h4>Elige presentación / talla / color</h4>
+                <div class="guest-variant-chips" id="pdpVariantChips">
+                  ${variantes.map((v, i) => `
+                    <button type="button" class="guest-var-chip ${selectedVariant === v ? 'active' : ''}" data-var-idx="${i}" ${v.existencia <= 0 ? 'disabled' : ''}>
+                      ${v.colorHex ? `<span class="guest-color-dot" style="background:${escapeHtml(v.colorHex)}"></span>` : ''}
+                      <span>${escapeHtml(v.nombreVariante)}</span>
+                      <b>Q${Number(v.precio || 0).toFixed(2)}</b>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="pdp-qty-actions">
+              <div class="pdp-qty-stepper" aria-label="Cantidad">
+                <button type="button" id="pdpQtyMinus" aria-label="Disminuir cantidad">−</button>
+                <span id="pdpQtyVal">${qty}</span>
+                <button type="button" id="pdpQtyPlus" aria-label="Aumentar cantidad">+</button>
+              </div>
+              <button type="button" class="btn btn-primary pdp-buy-cta" id="pdpBuyNowBtn" ${!avail ? 'disabled' : ''}>
+                ${avail ? '🛒 Comprar / Apartar ahora →' : 'Producto agotado'}
+              </button>
+            </div>
+
+            <div class="pdp-seller-box">
+              <strong>🏢 ${escapeHtml(detail.nombreEmpresa || 'Veterinaria Afiliada')}</strong>
+              <span>Sede de retiro: <b>${escapeHtml(detail.nombreSucursal || '')}</b></span>
+              ${detail.direccionSucursal ? `<small>📍 ${escapeHtml(detail.direccionSucursal)}</small>` : ''}
+              ${detail.horarioSucursal ? `<small>🕒 Horario: ${escapeHtml(detail.horarioSucursal)}</small>` : ''}
+              ${detail.telefonoSucursal ? `<small>📞 ${escapeHtml(detail.telefonoSucursal)}</small>` : ''}
+              <div class="pdp-seller-actions">
+                <button type="button" class="dir-card-detail-btn" id="pdpOpenMapModalBtn">🗺️ Ver sucursal en mapa</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <section class="pdp-section-card" id="pdpResenasSection">
+          <div class="pdp-section-head">
+            <div>
+              <h2>Comentarios y Reseñas</h2>
+              <p class="guest-muted" style="margin:4px 0 0;font-size:0.9rem;">Las reseñas del producto se comparten entre todas las sucursales de ${escapeHtml(detail.nombreEmpresa || 'esta empresa')} para evitar duplicación.</p>
+            </div>
+          </div>
+
+          <div class="pdp-reviews-tabs" role="tablist">
+            <button type="button" class="dir-chip ${activeReviewTab === 'producto' ? 'active' : ''}" data-rev-tab="producto">
+              Reseñas del producto (${prodCount})
+            </button>
+            <button type="button" class="dir-chip ${activeReviewTab === 'sucursal' ? 'active' : ''}" data-rev-tab="sucursal">
+              Reseñas de la sucursal (${branchCount})
+            </button>
+          </div>
+
+          <div id="pdpReviewsListContainer">
+            ${activeReviewTab === 'producto'
+              ? renderReviewsList(currentProductReviews, 'Aún no hay reseñas para este producto. ¡Sé el primero en compartir tu experiencia después de tu compra!')
+              : renderReviewsList(branchReviews, 'Aún no hay reseñas registradas para esta sucursal.')}
+          </div>
+
+          <form class="pdp-review-form" id="pdpReviewForm" novalidate>
+            <h3 style="margin:0 0 6px;color:#2C003E;font-size:1.05rem;">Deja tu reseña verificada del producto</h3>
+            <p class="guest-muted" style="margin:0 0 10px;font-size:0.86rem;">Para evitar spam, validamos que hayas comprado este artículo usando tu correo y código de retiro (o tu enlace de seguimiento).</p>
+
+            <div>
+              <label style="font-weight:700;font-size:0.88rem;color:#2C003E;">Calificación</label>
+              <div class="pdp-star-picker" id="pdpStarPicker">
+                ${[1, 2, 3, 4, 5].map((s) => `
+                  <button type="button" class="pdp-star-btn ${s <= selectedStars ? 'active' : ''}" data-star="${s}" aria-label="${s} estrellas">★</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="guest-form-grid">
+              <div class="guest-field">
+                <label for="pdpRevAutor">Tu nombre (opcional)</label>
+                <input type="text" id="pdpRevAutor" maxlength="80" placeholder="Ej. Ana M." />
+              </div>
+              <div class="guest-field">
+                <label for="pdpRevCorreo">Correo de tu compra ${guestTokenParam ? '(opcional con enlace)' : '*'}</label>
+                <input type="email" id="pdpRevCorreo" maxlength="160" placeholder="tu@correo.com" />
+              </div>
+              <div class="guest-field">
+                <label for="pdpRevCodigo">Código de retiro Pick-up ${guestTokenParam ? '(opcional con enlace)' : '*'}</label>
+                <input type="text" id="pdpRevCodigo" maxlength="32" placeholder="Ej. PK-8A2F1C" />
+              </div>
+              <div class="guest-field" style="grid-column: 1 / -1;">
+                <label for="pdpRevComentario">Tu comentario *</label>
+                <textarea id="pdpRevComentario" rows="3" maxlength="1000" placeholder="¿Qué te pareció la calidad, presentación o resultado para tu mascota?" required></textarea>
+              </div>
+            </div>
+
+            <input type="text" id="pdpRevWebsite" style="display:none;" tabindex="-1" autocomplete="off" />
+            ${recaptchaConfig.enabled && !guestTokenParam ? '<div id="pdpRevRecaptchaBox" style="margin: 12px 0;"></div>' : ''}
+
+            <div class="guest-inline-status" id="pdpRevStatus" style="margin-bottom:10px;"></div>
+            <button type="submit" class="btn btn-teal" id="pdpRevSubmitBtn">Publicar reseña verificada</button>
+          </form>
+        </section>
+
+        ${related.length ? `
+          <section class="pdp-section-card" id="pdpRelacionadosSection">
+            <div class="pdp-section-head">
+              <div>
+                <h2>Productos relacionados</h2>
+                <p class="guest-muted" style="margin:4px 0 0;font-size:0.9rem;">Otros artículos disponibles en esta sucursal y de la misma categoría.</p>
+              </div>
+              <a href="tienda.html" class="dir-card-detail-btn">Ver toda la tienda →</a>
+            </div>
+            <div class="pdp-related-grid">
+              ${related.map((rel, idx) => {
+                const relImg = rel.imagenUrl
+                  ? `<img src="${escapeHtml(rel.imagenUrl)}" alt="${escapeHtml(rel.nombre)}" loading="lazy" />`
+                  : '<div class="dir-store-placeholder">🐾</div>';
+                const relPrice = rel.tieneVariantes && typeof rel.precioMinimo === 'number'
+                  ? `Desde Q${Number(rel.precioMinimo).toFixed(2)}`
+                  : `Q${Number(rel.precio || 0).toFixed(2)}`;
+                return `
+                  <article class="store-global-card is-clickable js-pdp-related-card" data-rel-idx="${idx}" tabindex="0" role="link">
+                    <div class="store-global-top">
+                      <div class="dir-store-thumb">${relImg}</div>
+                      <div class="store-global-head">
+                        <span class="dir-badge">${escapeHtml(rel.categoria || 'Tienda')}</span>
+                        <h3 style="font-size:1rem;">${escapeHtml(rel.nombre)}</h3>
+                        <strong class="dir-store-price">${relPrice}</strong>
+                      </div>
+                    </div>
+                    <small style="color:#5b4b6b;">🏢 ${escapeHtml(rel.nombreEmpresa || '')} • ${escapeHtml(rel.nombreSucursal || '')}</small>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        ` : ''}
+      `;
+
+      // Variantes
+      root.querySelectorAll('#pdpVariantChips .guest-var-chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const v = variantes[Number(btn.dataset.varIdx)];
+          if (v) {
+            selectedVariant = v;
+            renderPage();
+          }
+        });
+      });
+
+      // Cantidad
+      const minus = document.getElementById('pdpQtyMinus');
+      const plus = document.getElementById('pdpQtyPlus');
+      if (minus) {
+        minus.addEventListener('click', () => {
+          if (qty > 1) {
+            qty -= 1;
+            const valEl = document.getElementById('pdpQtyVal');
+            if (valEl) valEl.textContent = String(qty);
+          }
+        });
+      }
+      if (plus) {
+        plus.addEventListener('click', () => {
+          const maxStock = selectedVariant ? Math.min(20, Number(selectedVariant.existencia || 20)) : 20;
+          if (qty < maxStock) {
+            qty += 1;
+            const valEl = document.getElementById('pdpQtyVal');
+            if (valEl) valEl.textContent = String(qty);
+          }
+        });
+      }
+
+      // Comprar / Apartar
+      const buyBtn = document.getElementById('pdpBuyNowBtn');
+      if (buyBtn) {
+        buyBtn.addEventListener('click', () => {
+          openPickupCheckout(detail, {
+            from,
+            varianteId: selectedVariant ? selectedVariant.variantePublicId : '',
+            cantidad: qty
+          });
+        });
+      }
+
+      // Modal mapa de sucursal
+      const mapModalBtn = document.getElementById('pdpOpenMapModalBtn');
+      if (mapModalBtn) {
+        mapModalBtn.addEventListener('click', () => {
+          openBranchMapModal({
+            sucursalPublicId: detail.sucursalPublicId,
+            nombreEmpresa: detail.nombreEmpresa,
+            nombreSucursal: detail.nombreSucursal,
+            direccionSucursal: detail.direccionSucursal,
+            latitud: detail.latitudSucursal,
+            longitud: detail.longitudSucursal
+          });
+        });
+      }
+
+      // Tabs de reseñas
+      root.querySelectorAll('[data-rev-tab]').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          activeReviewTab = tab.dataset.revTab || 'producto';
+          renderPage();
+        });
+      });
+
+      // Estrellas
+      root.querySelectorAll('.pdp-star-btn').forEach((starBtn) => {
+        starBtn.addEventListener('click', () => {
+          selectedStars = Number(starBtn.dataset.star || 5);
+          root.querySelectorAll('.pdp-star-btn').forEach((b) => {
+            b.classList.toggle('active', Number(b.dataset.star) <= selectedStars);
+          });
+        });
+      });
+
+      // reCAPTCHA para reseña
+      const revRecaptchaBox = document.getElementById('pdpRevRecaptchaBox');
+      let revRecaptchaWidget = null;
+      if (revRecaptchaBox && recaptchaConfig.enabled) {
+        renderRecaptchaInto('pdpRevRecaptchaBox').then((wid) => {
+          revRecaptchaWidget = wid;
+        });
+      }
+
+      // Submit reseña verificada
+      const revForm = document.getElementById('pdpReviewForm');
+      if (revForm) {
+        revForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const statusEl = document.getElementById('pdpRevStatus');
+          const submitBtn = document.getElementById('pdpRevSubmitBtn');
+          const comentario = (document.getElementById('pdpRevComentario')?.value || '').trim();
+          const autor = (document.getElementById('pdpRevAutor')?.value || '').trim();
+          const correo = (document.getElementById('pdpRevCorreo')?.value || '').trim();
+          const codigoPickup = (document.getElementById('pdpRevCodigo')?.value || '').trim();
+          const website = (document.getElementById('pdpRevWebsite')?.value || '').trim();
+
+          if (!comentario) {
+            if (statusEl) {
+              statusEl.textContent = 'Escribe tu comentario antes de publicar.';
+              statusEl.className = 'guest-inline-status error';
+            }
+            return;
+          }
+
+          if (!guestTokenParam && (!correo || !codigoPickup)) {
+            if (statusEl) {
+              statusEl.textContent = 'Ingresa tu correo y código de retiro para verificar tu compra.';
+              statusEl.className = 'guest-inline-status error';
+            }
+            return;
+          }
+
+          let recaptchaToken = null;
+          if (recaptchaConfig.enabled && !guestTokenParam) {
+            recaptchaToken = getRecaptchaValue(revRecaptchaWidget);
+            if (!recaptchaToken) {
+              if (statusEl) {
+                statusEl.textContent = 'Completa la verificación reCAPTCHA.';
+                statusEl.className = 'guest-inline-status error';
+              }
+              return;
+            }
+          }
+
+          if (submitBtn) submitBtn.disabled = true;
+          if (statusEl) {
+            statusEl.textContent = 'Validando compra y publicando reseña...';
+            statusEl.className = 'guest-inline-status';
+          }
+
+          try {
+            const api = await getApiBase();
+            const resp = await fetch(`${api}/Public/tienda/productos/${encodeURIComponent(detail.productoPublicId)}/resenas`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                calificacion: selectedStars,
+                comentario,
+                autor: autor || null,
+                guestToken: guestTokenParam || null,
+                correo: correo || null,
+                codigoPickup: codigoPickup || null,
+                recaptchaToken,
+                website
+              })
+            });
+            const json = await resp.json().catch(() => null);
+            if (!resp.ok || json?.code !== 1) {
+              if (statusEl) {
+                statusEl.textContent = json?.message || 'No se pudo publicar la reseña.';
+                statusEl.className = 'guest-inline-status error';
+              }
+              if (revRecaptchaWidget !== null) resetRecaptcha(revRecaptchaWidget);
+              if (submitBtn) submitBtn.disabled = false;
+              return;
+            }
+
+            // Refrescar reseñas del producto
+            const resResp = await fetch(`${api}/Public/tienda/productos/${encodeURIComponent(detail.productoPublicId)}/resenas`);
+            if (resResp.ok) {
+              const resJson = await resResp.json();
+              if (resJson?.code === 1 && resJson?.data) {
+                currentProductReviews = resJson.data;
+              }
+            }
+            activeReviewTab = 'producto';
+            showToast('¡Reseña verificada publicada!');
+            renderPage();
+          } catch (_) {
+            if (statusEl) {
+              statusEl.textContent = 'Error de conexión al publicar la reseña.';
+              statusEl.className = 'guest-inline-status error';
+            }
+            if (submitBtn) submitBtn.disabled = false;
+          }
+        });
+      }
+
+      // Productos relacionados clicables
+      root.querySelectorAll('.js-pdp-related-card').forEach((card) => {
+        const goRelated = () => {
+          const relItem = related[Number(card.dataset.relIdx)];
+          if (relItem) openProductDetail(relItem, { from });
+        };
+        card.addEventListener('click', goRelated);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            goRelated();
+          }
+        });
+      });
+    }
+
+    renderPage();
+  }
+
+  /* ========================================================================
+     5. MODAL DE MAPA DE SUCURSAL SIN SALIR DE TIENDA / PRODUCTO
+     ======================================================================== */
+  let activeBranchMapInstance = null;
+
+  function haversineKm(lat1, lon1, lat2, lon2) {
+    const toRad = (deg) => (deg * Math.PI) / 180;
+    const R = 6371;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function closeBranchMapModal() {
+    const modal = document.getElementById('firulappBranchMapModal');
+    if (modal) modal.remove();
+    if (activeBranchMapInstance) {
+      try {
+        activeBranchMapInstance.remove();
+      } catch (_) {
+        // Ignorar
+      }
+      activeBranchMapInstance = null;
+    }
+    document.body.style.overflow = '';
+  }
+
+  function openBranchMapModal(branch) {
+    if (!branch) return;
+    closeBranchMapModal();
+
+    const lat = Number(branch.latitud ?? branch.latitudSucursal);
+    const lng = Number(branch.longitud ?? branch.longitudSucursal);
+    const hasCoords = Number.isFinite(lat) && Number.isFinite(lng) && (lat !== 0 || lng !== 0);
+    const empresa = branch.nombreEmpresa || 'Veterinaria Afiliada';
+    const sucursal = branch.nombreSucursal || branch.nombre || 'Sucursal';
+    const direccion = branch.direccionSucursal || branch.direccion || '';
+    const sucursalId = branch.sucursalPublicId || branch.publicId || '';
+    const gmapsUrl = hasCoords
+      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${lat},${lng}`)}`
+      : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${empresa} ${sucursal} ${direccion}`)}`;
+    const exploreUrl = sucursalId ? `explorar.html?sucursal=${encodeURIComponent(sucursalId)}` : 'explorar.html';
+
+    const modal = document.createElement('div');
+    modal.id = 'firulappBranchMapModal';
+    modal.className = 'pdp-map-modal-backdrop';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', `Ubicación de ${sucursal}`);
+    modal.innerHTML = `
+      <div class="pdp-map-modal-sheet">
+        <div class="pdp-map-modal-head">
+          <div>
+            <span class="section-tag teal" style="margin-bottom:4px;">Ubicación de retiro Click &amp; Collect</span>
+            <h3>🏢 ${escapeHtml(empresa)} — ${escapeHtml(sucursal)}</h3>
+            ${direccion ? `<p class="pdp-map-modal-addr">📍 ${escapeHtml(direccion)}</p>` : ''}
+          </div>
+          <button type="button" class="pdp-map-modal-close" id="pdpMapModalCloseBtn" aria-label="Cerrar mapa">✕</button>
+        </div>
+
+        <div class="pdp-map-modal-meta">
+          <span class="dir-dist-pill" id="pdpMapDistPill">
+            ${typeof branch.distanciaKm === 'number'
+              ? `a ${branch.distanciaKm.toFixed(1)} km de ti`
+              : 'Calcula tu distancia para ver qué tan cerca está'}
+          </span>
+          ${hasCoords && navigator.geolocation ? '<button type="button" class="dir-card-detail-btn" id="pdpMapLocateBtn">📍 Mi ubicación</button>' : ''}
+        </div>
+
+        <div class="pdp-map-modal-canvas" id="pdpBranchMapCanvas">
+          ${!hasCoords ? '<div class="dir-map-fallback">Esta sucursal aún no tiene coordenadas exactas en el mapa. Puedes abrir la dirección en Google Maps.</div>' : ''}
+        </div>
+
+        <div class="pdp-map-modal-foot">
+          <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-teal">🧭 Cómo llegar (Google Maps)</a>
+          <a href="${exploreUrl}" class="btn btn-glass-purple">🗺️ Ver en Explorar</a>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+    document.body.style.overflow = 'hidden';
+
+    const closeBtn = document.getElementById('pdpMapModalCloseBtn');
+    if (closeBtn) closeBtn.addEventListener('click', closeBranchMapModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeBranchMapModal();
+    });
+
+    const onEsc = (e) => {
+      if (e.key === 'Escape') {
+        document.removeEventListener('keydown', onEsc);
+        closeBranchMapModal();
+      }
+    };
+    document.addEventListener('keydown', onEsc);
+
+    if (hasCoords && typeof window.maplibregl !== 'undefined') {
+      const mapEl = document.getElementById('pdpBranchMapCanvas');
+      const map = new window.maplibregl.Map({
+        container: mapEl,
+        style: 'https://tiles.openfreemap.org/styles/liberty',
+        center: [lng, lat],
+        zoom: 14.2,
+        attributionControl: true
+      });
+      activeBranchMapInstance = map;
+      map.addControl(new window.maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+
+      const pinEl = document.createElement('div');
+      pinEl.className = 'firulapp-map-pin is-selected';
+      pinEl.innerHTML = '<span>🐾</span>';
+
+      const popup = new window.maplibregl.Popup({ offset: 22 }).setHTML(
+        `<div style="font-family:inherit;color:#2C003E;"><strong>${escapeHtml(empresa)}</strong><br/><span>${escapeHtml(sucursal)}</span></div>`
+      );
+
+      new window.maplibregl.Marker({ element: pinEl, anchor: 'bottom' })
+        .setLngLat([lng, lat])
+        .setPopup(popup)
+        .addTo(map);
+
+      let userMarker = null;
+      const locateBtn = document.getElementById('pdpMapLocateBtn');
+      const distPill = document.getElementById('pdpMapDistPill');
+      if (locateBtn) {
+        locateBtn.addEventListener('click', () => {
+          locateBtn.disabled = true;
+          locateBtn.textContent = 'Ubicando...';
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              const uLat = pos.coords.latitude;
+              const uLng = pos.coords.longitude;
+              const km = haversineKm(uLat, uLng, lat, lng);
+              if (distPill) distPill.textContent = `a ${km.toFixed(1)} km de tu ubicación`;
+              locateBtn.disabled = false;
+              locateBtn.textContent = '📍 Ubicación activa';
+
+              if (userMarker) userMarker.remove();
+              const uEl = document.createElement('div');
+              uEl.className = 'firulapp-user-marker';
+              uEl.title = 'Tu ubicación actual';
+              userMarker = new window.maplibregl.Marker({ element: uEl })
+                .setLngLat([uLng, uLat])
+                .addTo(map);
+
+              const bounds = new window.maplibregl.LngLatBounds([lng, lat], [lng, lat]).extend([uLng, uLat]);
+              map.fitBounds(bounds, { padding: 56, maxZoom: 14.5, duration: 500 });
+            },
+            () => {
+              locateBtn.disabled = false;
+              locateBtn.textContent = '📍 Mi ubicación';
+              showToast('No se pudo obtener tu ubicación actual.');
+            },
+            { enableHighAccuracy: true, timeout: 7000 }
+          );
+        });
+      }
+    } else if (hasCoords) {
+      const mapEl = document.getElementById('pdpBranchMapCanvas');
+      if (mapEl) {
+        mapEl.innerHTML = '<div class="dir-map-fallback">No se pudo cargar el mapa interactivo. Usa "Cómo llegar (Google Maps)".</div>';
+      }
+    }
+  }
+
   window.FirulappGuest = {
+    openProductDetail,
     openPickupCheckout,
+    openBranchMapModal,
     openBookingModal,
     openBookingPage: openBookingModal
   };
 
   document.addEventListener('DOMContentLoaded', () => {
+    initProductDetailPage();
     initCheckoutPage();
     initBookingPage();
     initTrackingPage();
