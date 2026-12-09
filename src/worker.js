@@ -1,7 +1,8 @@
 /**
- * Cloudflare Pages Function: /p/<slug>--<guid>
- * Pre-renderiza metadatos SEO, Open Graph, lang="es-GT" y JSON-LD Product (GTQ / Guatemala)
- * sobre producto.html usando HTMLRewriter nativo en el edge.
+ * Cloudflare Worker with Static Assets para FirulappWeb (firulappweb)
+ * - /p/<slug>--<guid>: Pre-render SEO con HTMLRewriter (lang="es-GT", canonical, OG, JSON-LD Product GTQ/GT)
+ * - /sitemap-productos.xml: Proxy hacia GET /api/Public/sitemap-productos.xml
+ * - Demás rutas: Delegadas a env.ASSETS
  */
 
 const DEFAULT_API_BASE = 'https://vinicio973-001-site5.ftempurl.com/api';
@@ -37,10 +38,43 @@ function safeJsonLd(obj) {
   return JSON.stringify(obj).replace(/</g, '\\u003c');
 }
 
-export async function onRequestGet(context) {
-  const { request, env, params } = context;
-  const slugSegments = Array.isArray(params.slug) ? params.slug : [params.slug].filter(Boolean);
-  const rawSegment = decodeURIComponent(slugSegments.join('/')).trim();
+async function handleSitemapProductos(env) {
+  const apiBase = resolveApiBase(env);
+
+  try {
+    const resp = await fetch(`${apiBase}/Public/sitemap-productos.xml`, {
+      headers: { Accept: 'application/xml, text/xml' },
+      cf: { cacheTtl: 1800, cacheEverything: true }
+    });
+
+    if (resp.ok) {
+      const xml = await resp.text();
+      return new Response(xml, {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/xml; charset=utf-8',
+          'Cache-Control': 'public, max-age=1800'
+        }
+      });
+    }
+  } catch (_) {
+    // Fallback seguro si el backend está reiniciando
+  }
+
+  return new Response(
+    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>',
+    {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/xml; charset=utf-8',
+        'Cache-Control': 'public, max-age=300'
+      }
+    }
+  );
+}
+
+async function handleProductSeoPage(request, env, pathname) {
+  const rawSegment = decodeURIComponent(pathname.replace(/^\/p\//, '')).trim();
   const match = rawSegment.match(GUID_REGEX);
 
   const assetUrl = new URL('/producto.html', request.url);
@@ -211,3 +245,22 @@ export async function onRequestGet(context) {
     })
   );
 }
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const pathname = url.pathname;
+
+    if (request.method === 'GET' || request.method === 'HEAD') {
+      if (pathname === '/sitemap-productos.xml') {
+        return handleSitemapProductos(env);
+      }
+
+      if (pathname.startsWith('/p/')) {
+        return handleProductSeoPage(request, env, pathname);
+      }
+    }
+
+    return env.ASSETS.fetch(request);
+  }
+};
