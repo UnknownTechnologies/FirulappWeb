@@ -9,8 +9,35 @@
 
 | ID Tarea | ID Feature/Fix | Título de la Tarea | Fecha | Agente / Modelo | Estado | Evidencia de Pruebas |
 | :---: | :---: | :--- | :---: | :--- | :---: | :--- |
+| `TASK-02` | `FEAT-091` | **SEO Indexable de Productos (`/p/<slug>--<guid>`), Cloudflare Pages Functions (`HTMLRewriter` + JSON-LD `Product` `GTQ`/`es-GT`) y `<sitemapindex>`**: Creación de `functions/p/[[slug]].js` (pre-render SEO, `lang="es-GT"`, `<title>`, `<meta description>`, `<link canonical>`, Open Graph, JSON-LD `Product` con `GTQ`/`addressCountry="GT"`/`AggregateRating`, y `data-product-id`), `functions/sitemap-productos.xml.js` (proxy a `GET /api/Public/sitemap-productos.xml`), `sitemap-pages.xml`, actualización de `sitemap.xml` a `<sitemapindex>`, `lang="es-GT"` en HTMLs principales, rutas root-relative en `producto.html`, navegación SEO `/p/<slug>--<guid>` en `guest-flows.js` con retrocompatibilidad `?producto=` y *cache-busting* `?v=20261209` (`node --check`: OK) | 2026-12-09 | `Gemini 4 Hydrogen (Medium) (Antigravity)` | `Aprobado` | `test_evidence/FEAT-091/TASK-02/` |
 | `TASK-02` | `FIX-128` | **Marcadores estilo Explorar/Móvil en Diálogo "Mostrar en mapa" + Visibilidad Garantizada de "Productos relacionados"**: Reemplazo de `.firulapp-map-pin` en `openBranchMapModal` (`js/guest-flows.js`) por la estructura oficial `.firulapp-marker.is-selected` > `.firulapp-marker-inner` > `.firulapp-marker-pin` (SVG huella oficial) + `.firulapp-marker-label` (réplica de `directory-map.js` y `myMap.dart`); renderizado permanente de `#pdpRelacionadosSection` en `producto.html` (grilla cuando hay ítems o estado vacío con enlace a `tienda.html`) y *cache-busting* `?v=20261208-4` en HTMLs (`node --check`: OK) | 2026-12-08 | `Gemini 4 Hydrogen (Medium) (Antigravity)` | `Aprobado` | `test_evidence/FIX-128/TASK-02/` |
 | `TASK-02` | `FIX-127` | **Página Dedicada de Detalle de Producto (`producto.html`) + Tarjetas Clicables + Modal de Mapa + Reseñas y Relacionados**: Creación de `producto.html` con galería/variantes interactivas, selector de cantidad, paso de `variante`/`cantidad` a `comprar.html`, modal interactivo de mapa (`MapLibre GL JS` + cálculo de distancia) en `tienda.html` y `producto.html`, pestañas de reseñas de producto (`IDProductoEmpresa`) y sucursal, formulario de reseña verificada, grilla de productos relacionados, tarjetas clicables en `store-search.js` y `directory-map.js`, estilos `.pdp-*` en `styles.css` y *cache-busting* `?v=20261208-3` (`node --check`: OK) | 2026-12-08 | `Gemini 4 Hydrogen (Medium) (Antigravity)` | `Aprobado` | `test_evidence/FIX-127/TASK-02/` |
+
+---
+
+### `FEAT-091` / `TASK-02`: URLs SEO `/p/<slug>--<guid>`, Edge Pre-render (`HTMLRewriter`) y `<sitemapindex>` en `FirulappWeb`
+* **Feature / Fix ID**: `FEAT-091`
+* **Tarea ID**: `TASK-02`
+* **Fecha**: `2026-12-09`
+* **Agente / Modelo**: `Gemini 4 Hydrogen (Medium) (Antigravity)`
+* **Rama**: `dev_psamayoa`
+* **Estado de Calidad (DoD)**: `Aprobado` (`node --check` 100% exitoso en JS cliente y Cloudflare Pages Functions)
+* **Evidencias**: [`test_evidence/FEAT-091/TASK-02/web_validation.txt`](./test_evidence/FEAT-091/TASK-02/web_validation.txt)
+
+#### 1. Contexto y Requerimiento
+Habilitar la indexación individual de productos en Google Search para Guatemala (`es-GT`, `GTQ`, `addressCountry: "GT"`) sin romper la arquitectura Anti-IDOR basada en `PublicId`.
+
+#### 2. Archivos Creados y Modificados
+| Archivo | Tipo de Cambio | Descripción del Cambio |
+| :--- | :---: | :--- |
+| `functions/p/[[slug]].js` | Creado | Cloudflare Pages Function con `HTMLRewriter` para inyectar metadatos SEO, `canonical`, Open Graph, JSON-LD `Product` y `data-product-id` sobre `producto.html`. |
+| `functions/sitemap-productos.xml.js` | Creado | Proxy edge hacia `GET /api/Public/sitemap-productos.xml` bajo el dominio `firulapp.com`. |
+| `sitemap-pages.xml`, `sitemap.xml` | Creado / Modificado | Separación de páginas estáticas en `sitemap-pages.xml` y conversión de `sitemap.xml` a `<sitemapindex>`. |
+| `producto.html`, `index.html`, `explorar.html`, `tienda.html`, `comprar.html`, `reservar.html`, `mi-reserva.html` | Modificado | `lang="es-GT"`, rutas root-relative en `producto.html` y *cache-busting* `js/guest-flows.js?v=20261209`. |
+| `js/guest-flows.js` | Modificado | Generación de URLs `/p/<slug>--<guid>`, lectura de `data-product-id` y pathname en `initProductDetailPage`. |
+
+#### 3. Validación y Pruebas
+* `node --check` en `js/guest-flows.js`, `js/store-search.js`, `js/directory-map.js`, `functions/p/[[slug]].js` y `functions/sitemap-productos.xml.js`: `ALL_WEB_AND_FUNCTIONS_SYNTAX_OK`.
 
 ---
 

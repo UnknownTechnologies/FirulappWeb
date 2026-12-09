@@ -324,6 +324,42 @@
   /* ========================================================================
      NAVEGACIÓN HACIA SUBPÁGINAS DEDICADAS (FIX-124)
      ======================================================================== */
+  function slugifySeo(text, maxLength = 80) {
+    if (!text) return 'producto';
+    const normalized = String(text)
+      .trim()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    if (!normalized) return 'producto';
+    return normalized.slice(0, maxLength).replace(/-+$/g, '') || 'producto';
+  }
+
+  function buildProductUrl(product, options) {
+    const prodId = (product && (product.productoPublicId || product.productoSucursalPublicId)) || '';
+    const sucursalId = (product && (product.sucursalPublicId || product.sucursalId)) || '';
+    const from = (options && options.from) || (window.location.pathname.includes('explorar') ? 'explorar' : 'tienda');
+    const isLocalStatic = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+
+    if (isLocalStatic || !prodId) {
+      const qs = new URLSearchParams();
+      if (sucursalId) qs.set('sucursal', sucursalId);
+      if (prodId) qs.set('producto', prodId);
+      if (from) qs.set('from', from);
+      return `/producto.html?${qs.toString()}`;
+    }
+
+    const empresa = product.nombreEmpresa || '';
+    const slug = slugifySeo(empresa ? `${product.nombre || ''} ${empresa}` : (product.nombre || 'producto'));
+    const qs = new URLSearchParams();
+    if (from === 'explorar') qs.set('from', 'explorar');
+    if (sucursalId && from === 'explorar') qs.set('sucursal', sucursalId);
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    return `/p/${slug}--${encodeURIComponent(prodId)}${suffix}`;
+  }
+
   function openProductDetail(product, options) {
     if (!product) {
       showToast('Selecciona un producto primero.');
@@ -332,16 +368,9 @@
     try {
       sessionStorage.setItem(STORAGE_PRODUCT_KEY, JSON.stringify(product));
     } catch (_) {
-      // Continuar mediante query params
+      // Continuar mediante ruta SEO / query params
     }
-    const sucursalId = product.sucursalPublicId || product.sucursalId || '';
-    const prodId = product.productoPublicId || product.productoSucursalPublicId || '';
-    const from = (options && options.from) || (window.location.pathname.includes('explorar') ? 'explorar' : 'tienda');
-    const qs = new URLSearchParams();
-    if (sucursalId) qs.set('sucursal', sucursalId);
-    if (prodId) qs.set('producto', prodId);
-    if (from) qs.set('from', from);
-    window.location.href = `producto.html?${qs.toString()}`;
+    window.location.href = buildProductUrl(product, options);
   }
 
   function openPickupCheckout(product, options) {
@@ -363,7 +392,7 @@
     if (options && options.varianteId) qs.set('variante', options.varianteId);
     if (options && options.cantidad && Number(options.cantidad) > 1) qs.set('cantidad', String(options.cantidad));
     if (from) qs.set('from', from);
-    window.location.href = `comprar.html?${qs.toString()}`;
+    window.location.href = `/comprar.html?${qs.toString()}`;
   }
 
   function openBookingModal(branch) {
@@ -1332,7 +1361,12 @@
     if (!root) return;
 
     const params = new URLSearchParams(window.location.search);
-    const productoParam = params.get('producto') || '';
+    const pathGuidMatch = window.location.pathname.match(/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i);
+    const productoParam = (root.dataset.productId || '').trim()
+      || (pathGuidMatch ? pathGuidMatch[1] : '')
+      || params.get('producto')
+      || params.get('id')
+      || '';
     const sucursalParam = params.get('sucursal') || '';
     const from = params.get('from') || 'tienda';
     const guestTokenParam = params.get('token') || '';
@@ -1340,8 +1374,8 @@
     const backBtn = document.getElementById('pdpBackBtn');
     if (backBtn) {
       backBtn.href = from === 'explorar' && sucursalParam
-        ? `explorar.html?sucursal=${encodeURIComponent(sucursalParam)}`
-        : (from === 'explorar' ? 'explorar.html' : 'tienda.html');
+        ? `/explorar.html?sucursal=${encodeURIComponent(sucursalParam)}`
+        : (from === 'explorar' ? '/explorar.html' : '/tienda.html');
       backBtn.textContent = from === 'explorar' ? '← Volver al mapa' : '← Volver a la tienda';
     }
 
@@ -1350,7 +1384,7 @@
         <div class="guest-empty-card">
           <h2>Selecciona un producto para ver su detalle</h2>
           <p class="guest-muted">Explora nuestra tienda Click &amp; Collect para ver precios, presentaciones y reseñas.</p>
-          <a href="tienda.html" class="btn btn-primary">🛍️ Ir a Tienda Global →</a>
+          <a href="/tienda.html" class="btn btn-primary">🛍️ Ir a Tienda Global →</a>
         </div>
       `;
       return;
@@ -1378,7 +1412,7 @@
         <div class="guest-empty-card">
           <h2>Producto no encontrado</h2>
           <p class="guest-muted">Este artículo ya no está disponible o el enlace es inválido.</p>
-          <a href="tienda.html" class="btn btn-primary">🛍️ Volver a Tienda Global →</a>
+          <a href="/tienda.html" class="btn btn-primary">🛍️ Volver a Tienda Global →</a>
         </div>
       `;
       return;
@@ -1396,7 +1430,7 @@
     const branchReviews = detail.resenasSucursal || { calificacionPromedio: 0, totalResenas: 0, resenas: [] };
     const related = Array.isArray(detail.productosRelacionados) ? detail.productosRelacionados : [];
 
-    const mapHref = `explorar.html?sucursal=${encodeURIComponent(detail.sucursalPublicId || '')}`;
+    const mapHref = `/explorar.html?sucursal=${encodeURIComponent(detail.sucursalPublicId || '')}`;
 
     function currentImage() {
       return (selectedVariant && selectedVariant.imagenUrl) || detail.imagenUrl || '';
@@ -1870,7 +1904,7 @@
     const gmapsUrl = hasCoords
       ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${lat},${lng}`)}`
       : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${empresa} ${sucursal} ${direccion}`)}`;
-    const exploreUrl = sucursalId ? `explorar.html?sucursal=${encodeURIComponent(sucursalId)}` : 'explorar.html';
+    const exploreUrl = sucursalId ? `/explorar.html?sucursal=${encodeURIComponent(sucursalId)}` : '/explorar.html';
 
     const modal = document.createElement('div');
     modal.id = 'firulappBranchMapModal';
@@ -2015,6 +2049,7 @@
   }
 
   window.FirulappGuest = {
+    buildProductUrl,
     openProductDetail,
     openPickupCheckout,
     openBranchMapModal,
