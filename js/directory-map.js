@@ -322,7 +322,7 @@
           const priceStr = `Q${Number(p.precio || 0).toFixed(2)}`;
 
           return `
-            <article class="dir-store-card">
+            <article class="dir-store-card is-clickable js-branch-product-card" data-idx="${idx}" tabindex="0" role="link" aria-label="Ver detalle de ${escapeHtml(p.nombre)}">
               <div class="dir-store-thumb">${imgHtml}</div>
               <div class="dir-store-info">
                 <div class="dir-store-top">
@@ -341,8 +341,32 @@
         })
         .join('');
 
+      detailStoreList.querySelectorAll('.js-branch-product-card').forEach((card) => {
+        const openDetail = (e) => {
+          if (e.target && e.target.closest('.js-guest-branch-buy')) return;
+          const item = filtered[Number(card.dataset.idx)];
+          if (item && currentDetailBranch && window.FirulappGuest && typeof window.FirulappGuest.openProductDetail === 'function') {
+            closeBranchDetailModal();
+            window.FirulappGuest.openProductDetail({
+              ...item,
+              sucursalPublicId: currentDetailBranch.publicId,
+              nombreSucursal: currentDetailBranch.nombre,
+              nombreEmpresa: currentDetailBranch.nombreEmpresa
+            }, { from: 'explorar' });
+          }
+        };
+        card.addEventListener('click', openDetail);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openDetail(e);
+          }
+        });
+      });
+
       detailStoreList.querySelectorAll('.js-guest-branch-buy').forEach((btn) => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
           const item = filtered[Number(btn.dataset.idx)];
           if (item && currentDetailBranch && window.FirulappGuest) {
             closeBranchDetailModal();

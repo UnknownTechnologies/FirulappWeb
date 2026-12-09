@@ -136,7 +136,7 @@
           const mapHref = `explorar.html?sucursal=${encodeURIComponent(p.sucursalPublicId || '')}`;
 
           return `
-            <article class="store-global-card">
+            <article class="store-global-card is-clickable js-product-detail-card" data-idx="${idx}" tabindex="0" role="link" aria-label="Ver detalle de ${escapeHtml(p.nombre)}">
               <div class="store-global-top">
                 <div class="dir-store-thumb">${imgHtml}</div>
                 <div class="store-global-head">
@@ -162,16 +162,34 @@
               </div>
 
               <div class="dir-card-actions">
-                <a href="${mapHref}" class="dir-card-detail-btn">🗺️ Ver en mapa</a>
-                <button type="button" class="dir-card-detail-btn store js-guest-buy-btn" data-idx="${idx}" ${!p.disponible ? 'disabled' : ''}>🛒 Comprar / Apartar</button>
+                <a href="${mapHref}" class="dir-card-detail-btn js-no-card-nav">🗺️ Ver en mapa</a>
+                <button type="button" class="dir-card-detail-btn store js-guest-buy-btn js-no-card-nav" data-idx="${idx}" ${!p.disponible ? 'disabled' : ''}>🛒 Comprar / Apartar</button>
               </div>
             </article>
           `;
         })
         .join('');
 
+      grid.querySelectorAll('.js-product-detail-card').forEach((card) => {
+        const openDetail = (e) => {
+          if (e.target && e.target.closest('.js-no-card-nav')) return;
+          const item = items[Number(card.dataset.idx)];
+          if (item && window.FirulappGuest && typeof window.FirulappGuest.openProductDetail === 'function') {
+            window.FirulappGuest.openProductDetail(item, { from: 'tienda' });
+          }
+        };
+        card.addEventListener('click', openDetail);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openDetail(e);
+          }
+        });
+      });
+
       grid.querySelectorAll('.js-guest-buy-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
           const item = items[Number(btn.dataset.idx)];
           if (item && window.FirulappGuest) {
             window.FirulappGuest.openPickupCheckout(item, { from: 'tienda' });
