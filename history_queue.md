@@ -9,7 +9,32 @@
 
 | ID Tarea | ID Feature/Fix | Título de la Tarea | Fecha | Agente / Modelo | Estado | Evidencia de Pruebas |
 | :---: | :---: | :--- | :---: | :--- | :---: | :--- |
+| `TASK-02` | `FIX-128` | **Marcadores estilo Explorar/Móvil en Diálogo "Mostrar en mapa" + Visibilidad Garantizada de "Productos relacionados"**: Reemplazo de `.firulapp-map-pin` en `openBranchMapModal` (`js/guest-flows.js`) por la estructura oficial `.firulapp-marker.is-selected` > `.firulapp-marker-inner` > `.firulapp-marker-pin` (SVG huella oficial) + `.firulapp-marker-label` (réplica de `directory-map.js` y `myMap.dart`); renderizado permanente de `#pdpRelacionadosSection` en `producto.html` (grilla cuando hay ítems o estado vacío con enlace a `tienda.html`) y *cache-busting* `?v=20261208-4` en HTMLs (`node --check`: OK) | 2026-12-08 | `Gemini 4 Hydrogen (Medium) (Antigravity)` | `Aprobado` | `test_evidence/FIX-128/TASK-02/` |
 | `TASK-02` | `FIX-127` | **Página Dedicada de Detalle de Producto (`producto.html`) + Tarjetas Clicables + Modal de Mapa + Reseñas y Relacionados**: Creación de `producto.html` con galería/variantes interactivas, selector de cantidad, paso de `variante`/`cantidad` a `comprar.html`, modal interactivo de mapa (`MapLibre GL JS` + cálculo de distancia) en `tienda.html` y `producto.html`, pestañas de reseñas de producto (`IDProductoEmpresa`) y sucursal, formulario de reseña verificada, grilla de productos relacionados, tarjetas clicables en `store-search.js` y `directory-map.js`, estilos `.pdp-*` en `styles.css` y *cache-busting* `?v=20261208-3` (`node --check`: OK) | 2026-12-08 | `Gemini 4 Hydrogen (Medium) (Antigravity)` | `Aprobado` | `test_evidence/FIX-127/TASK-02/` |
+
+---
+
+### `FIX-128` / `TASK-02`: Marcadores Oficiales en Modal de Mapa y Sección "Productos relacionados" en `FirulappWeb`
+* **Feature / Fix ID**: `FIX-128`
+* **Tarea ID**: `TASK-02`
+* **Fecha**: `2026-12-08`
+* **Agente / Modelo**: `Gemini 4 Hydrogen (Medium) (Antigravity)`
+* **Rama**: `dev_psamayoa`
+* **Estado de Calidad (DoD)**: `Aprobado` (`node --check` 100% exitoso)
+* **Evidencias**: [`test_evidence/FIX-128/TASK-02/web_validation.txt`](./test_evidence/FIX-128/TASK-02/web_validation.txt)
+
+#### 1. Contexto y Requerimiento
+1. En el diálogo "Mostrar en mapa" (`openBranchMapModal`), el pin usaba la clase inexistente `.firulapp-map-pin` con un emoji plano en lugar del diseño oficial de `explorar.html` (`directory-map.js`) y `myMap.dart`.
+2. En `producto.html`, la sección `Productos relacionados` desaparecía por completo si el backend devolvía 0 resultados.
+
+#### 2. Archivos Creados y Modificados
+| Archivo | Tipo de Cambio | Descripción del Cambio |
+| :--- | :---: | :--- |
+| `js/guest-flows.js` | Modificado | Pin `.firulapp-marker.is-selected` con SVG oficial y etiqueta de sucursal en `openBranchMapModal`; renderizado garantizado de `#pdpRelacionadosSection` con fallback visual. |
+| `producto.html`, `tienda.html`, `explorar.html`, `comprar.html`, `reservar.html`, `mi-reserva.html` | Modificado | Actualización de *cache-busting* `js/guest-flows.js?v=20261208-4`. |
+
+#### 3. Validación y Pruebas
+* `node --check` en `js/guest-flows.js`, `js/store-search.js` y `js/directory-map.js`: `ALL_WEB_JS_SYNTAX_OK` (0 errores).
 
 ---
 
