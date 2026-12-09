@@ -44,7 +44,7 @@ async function handleSitemapProductos(env) {
   try {
     const resp = await fetch(`${apiBase}/Public/sitemap-productos.xml`, {
       headers: { Accept: 'application/xml, text/xml' },
-      cf: { cacheTtl: 1800, cacheEverything: true }
+      cf: { cacheTtl: 300, cacheEverything: true }
     });
 
     if (resp.ok) {
@@ -53,7 +53,7 @@ async function handleSitemapProductos(env) {
         status: 200,
         headers: {
           'Content-Type': 'application/xml; charset=utf-8',
-          'Cache-Control': 'public, max-age=1800'
+          'Cache-Control': 'public, max-age=300'
         }
       });
     }
