@@ -1514,7 +1514,7 @@
               ${detail.horarioSucursal ? `<small>🕒 Horario: ${escapeHtml(detail.horarioSucursal)}</small>` : ''}
               ${detail.telefonoSucursal ? `<small>📞 ${escapeHtml(detail.telefonoSucursal)}</small>` : ''}
               <div class="pdp-seller-actions">
-                <a href="${mapHref}" class="dir-card-detail-btn">🗺️ Ver sucursal en mapa</a>
+                <button type="button" class="dir-card-detail-btn" id="pdpOpenMapModalBtn">🗺️ Ver sucursal en mapa</button>
               </div>
             </div>
           </div>
@@ -1665,6 +1665,21 @@
         });
       }
 
+      // Modal mapa de sucursal
+      const mapModalBtn = document.getElementById('pdpOpenMapModalBtn');
+      if (mapModalBtn) {
+        mapModalBtn.addEventListener('click', () => {
+          openBranchMapModal({
+            sucursalPublicId: detail.sucursalPublicId,
+            nombreEmpresa: detail.nombreEmpresa,
+            nombreSucursal: detail.nombreSucursal,
+            direccionSucursal: detail.direccionSucursal,
+            latitud: detail.latitudSucursal,
+            longitud: detail.longitudSucursal
+          });
+        });
+      }
+
       // Tabs de reseñas
       root.querySelectorAll('[data-rev-tab]').forEach((tab) => {
         tab.addEventListener('click', () => {
@@ -1806,9 +1821,179 @@
     renderPage();
   }
 
+  /* ========================================================================
+     5. MODAL DE MAPA DE SUCURSAL SIN SALIR DE TIENDA / PRODUCTO
+     ======================================================================== */
+  let activeBranchMapInstance = null;
+
+  function haversineKm(lat1, lon1, lat2, lon2) {
+    const toRad = (deg) => (deg * Math.PI) / 180;
+    const R = 6371;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function closeBranchMapModal() {
+    const modal = document.getElementById('firulappBranchMapModal');
+    if (modal) modal.remove();
+    if (activeBranchMapInstance) {
+      try {
+        activeBranchMapInstance.remove();
+      } catch (_) {
+        // Ignorar
+      }
+      activeBranchMapInstance = null;
+    }
+    document.body.style.overflow = '';
+  }
+
+  function openBranchMapModal(branch) {
+    if (!branch) return;
+    closeBranchMapModal();
+
+    const lat = Number(branch.latitud ?? branch.latitudSucursal);
+    const lng = Number(branch.longitud ?? branch.longitudSucursal);
+    const hasCoords = Number.isFinite(lat) && Number.isFinite(lng) && (lat !== 0 || lng !== 0);
+    const empresa = branch.nombreEmpresa || 'Veterinaria Afiliada';
+    const sucursal = branch.nombreSucursal || branch.nombre || 'Sucursal';
+    const direccion = branch.direccionSucursal || branch.direccion || '';
+    const sucursalId = branch.sucursalPublicId || branch.publicId || '';
+    const gmapsUrl = hasCoords
+      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${lat},${lng}`)}`
+      : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${empresa} ${sucursal} ${direccion}`)}`;
+    const exploreUrl = sucursalId ? `explorar.html?sucursal=${encodeURIComponent(sucursalId)}` : 'explorar.html';
+
+    const modal = document.createElement('div');
+    modal.id = 'firulappBranchMapModal';
+    modal.className = 'pdp-map-modal-backdrop';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', `Ubicación de ${sucursal}`);
+    modal.innerHTML = `
+      <div class="pdp-map-modal-sheet">
+        <div class="pdp-map-modal-head">
+          <div>
+            <span class="section-tag teal" style="margin-bottom:4px;">Ubicación de retiro Click &amp; Collect</span>
+            <h3>🏢 ${escapeHtml(empresa)} — ${escapeHtml(sucursal)}</h3>
+            ${direccion ? `<p class="pdp-map-modal-addr">📍 ${escapeHtml(direccion)}</p>` : ''}
+          </div>
+          <button type="button" class="pdp-map-modal-close" id="pdpMapModalCloseBtn" aria-label="Cerrar mapa">✕</button>
+        </div>
+
+        <div class="pdp-map-modal-meta">
+          <span class="dir-dist-pill" id="pdpMapDistPill">
+            ${typeof branch.distanciaKm === 'number'
+              ? `a ${branch.distanciaKm.toFixed(1)} km de ti`
+              : 'Calcula tu distancia para ver qué tan cerca está'}
+          </span>
+          ${hasCoords && navigator.geolocation ? '<button type="button" class="dir-card-detail-btn" id="pdpMapLocateBtn">📍 Mi ubicación</button>' : ''}
+        </div>
+
+        <div class="pdp-map-modal-canvas" id="pdpBranchMapCanvas">
+          ${!hasCoords ? '<div class="dir-map-fallback">Esta sucursal aún no tiene coordenadas exactas en el mapa. Puedes abrir la dirección en Google Maps.</div>' : ''}
+        </div>
+
+        <div class="pdp-map-modal-foot">
+          <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-teal">🧭 Cómo llegar (Google Maps)</a>
+          <a href="${exploreUrl}" class="btn btn-glass-purple">🗺️ Ver en Explorar</a>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+    document.body.style.overflow = 'hidden';
+
+    const closeBtn = document.getElementById('pdpMapModalCloseBtn');
+    if (closeBtn) closeBtn.addEventListener('click', closeBranchMapModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeBranchMapModal();
+    });
+
+    const onEsc = (e) => {
+      if (e.key === 'Escape') {
+        document.removeEventListener('keydown', onEsc);
+        closeBranchMapModal();
+      }
+    };
+    document.addEventListener('keydown', onEsc);
+
+    if (hasCoords && typeof window.maplibregl !== 'undefined') {
+      const mapEl = document.getElementById('pdpBranchMapCanvas');
+      const map = new window.maplibregl.Map({
+        container: mapEl,
+        style: 'https://tiles.openfreemap.org/styles/liberty',
+        center: [lng, lat],
+        zoom: 14.2,
+        attributionControl: true
+      });
+      activeBranchMapInstance = map;
+      map.addControl(new window.maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+
+      const pinEl = document.createElement('div');
+      pinEl.className = 'firulapp-map-pin is-selected';
+      pinEl.innerHTML = '<span>🐾</span>';
+
+      const popup = new window.maplibregl.Popup({ offset: 22 }).setHTML(
+        `<div style="font-family:inherit;color:#2C003E;"><strong>${escapeHtml(empresa)}</strong><br/><span>${escapeHtml(sucursal)}</span></div>`
+      );
+
+      new window.maplibregl.Marker({ element: pinEl, anchor: 'bottom' })
+        .setLngLat([lng, lat])
+        .setPopup(popup)
+        .addTo(map);
+
+      let userMarker = null;
+      const locateBtn = document.getElementById('pdpMapLocateBtn');
+      const distPill = document.getElementById('pdpMapDistPill');
+      if (locateBtn) {
+        locateBtn.addEventListener('click', () => {
+          locateBtn.disabled = true;
+          locateBtn.textContent = 'Ubicando...';
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              const uLat = pos.coords.latitude;
+              const uLng = pos.coords.longitude;
+              const km = haversineKm(uLat, uLng, lat, lng);
+              if (distPill) distPill.textContent = `a ${km.toFixed(1)} km de tu ubicación`;
+              locateBtn.disabled = false;
+              locateBtn.textContent = '📍 Ubicación activa';
+
+              if (userMarker) userMarker.remove();
+              const uEl = document.createElement('div');
+              uEl.className = 'firulapp-user-marker';
+              uEl.title = 'Tu ubicación actual';
+              userMarker = new window.maplibregl.Marker({ element: uEl })
+                .setLngLat([uLng, uLat])
+                .addTo(map);
+
+              const bounds = new window.maplibregl.LngLatBounds([lng, lat], [lng, lat]).extend([uLng, uLat]);
+              map.fitBounds(bounds, { padding: 56, maxZoom: 14.5, duration: 500 });
+            },
+            () => {
+              locateBtn.disabled = false;
+              locateBtn.textContent = '📍 Mi ubicación';
+              showToast('No se pudo obtener tu ubicación actual.');
+            },
+            { enableHighAccuracy: true, timeout: 7000 }
+          );
+        });
+      }
+    } else if (hasCoords) {
+      const mapEl = document.getElementById('pdpBranchMapCanvas');
+      if (mapEl) {
+        mapEl.innerHTML = '<div class="dir-map-fallback">No se pudo cargar el mapa interactivo. Usa "Cómo llegar (Google Maps)".</div>';
+      }
+    }
+  }
+
   window.FirulappGuest = {
     openProductDetail,
     openPickupCheckout,
+    openBranchMapModal,
     openBookingModal,
     openBookingPage: openBookingModal
   };

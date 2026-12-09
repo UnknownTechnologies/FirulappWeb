@@ -1,1 +1,1 @@
-node --check OK (guest-flows.js, store-search.js, directory-map.js)
+node --check OK (guest-flows.js, store-search.js, directory-map.js + modal mapa)

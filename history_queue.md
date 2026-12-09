@@ -9,7 +9,7 @@
 
 | ID Tarea | ID Feature/Fix | Título de la Tarea | Fecha | Agente / Modelo | Estado | Evidencia de Pruebas |
 | :---: | :---: | :--- | :---: | :--- | :---: | :--- |
-| `TASK-02` | `FIX-127` | **Página Dedicada de Detalle de Producto (`producto.html`) + Tarjetas Clicables en `tienda.html` y `explorar.html` + Reseñas y Productos Relacionados**: Creación de `producto.html` con galería/variantes interactivas, selector de cantidad, paso de `variante`/`cantidad` a `comprar.html`, pestañas de reseñas de producto (compartidas por `IDProductoEmpresa`) y reseñas de sucursal, formulario de reseña verificada, grilla de productos relacionados, tarjetas clicables en `store-search.js` y `directory-map.js`, estilos `.pdp-*` en `styles.css` y *cache-busting* `?v=20261208-2` (`node --check`: OK) | 2026-12-08 | `Gemini 4 Hydrogen (Medium) (Antigravity)` | `Aprobado` | `test_evidence/FIX-127/TASK-02/` |
+| `TASK-02` | `FIX-127` | **Página Dedicada de Detalle de Producto (`producto.html`) + Tarjetas Clicables + Modal de Mapa + Reseñas y Relacionados**: Creación de `producto.html` con galería/variantes interactivas, selector de cantidad, paso de `variante`/`cantidad` a `comprar.html`, modal interactivo de mapa (`MapLibre GL JS` + cálculo de distancia) en `tienda.html` y `producto.html`, pestañas de reseñas de producto (`IDProductoEmpresa`) y sucursal, formulario de reseña verificada, grilla de productos relacionados, tarjetas clicables en `store-search.js` y `directory-map.js`, estilos `.pdp-*` en `styles.css` y *cache-busting* `?v=20261208-3` (`node --check`: OK) | 2026-12-08 | `Gemini 4 Hydrogen (Medium) (Antigravity)` | `Aprobado` | `test_evidence/FIX-127/TASK-02/` |
 
 ---
 

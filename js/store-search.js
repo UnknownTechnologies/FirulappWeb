@@ -162,7 +162,7 @@
               </div>
 
               <div class="dir-card-actions">
-                <a href="${mapHref}" class="dir-card-detail-btn js-no-card-nav">🗺️ Ver en mapa</a>
+                <button type="button" class="dir-card-detail-btn js-store-map-btn js-no-card-nav" data-idx="${idx}">🗺️ Ver en mapa</button>
                 <button type="button" class="dir-card-detail-btn store js-guest-buy-btn js-no-card-nav" data-idx="${idx}" ${!p.disponible ? 'disabled' : ''}>🛒 Comprar / Apartar</button>
               </div>
             </article>
@@ -183,6 +183,24 @@
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
             openDetail(e);
+          }
+        });
+      });
+
+      grid.querySelectorAll('.js-store-map-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const item = items[Number(btn.dataset.idx)];
+          if (item && window.FirulappGuest && typeof window.FirulappGuest.openBranchMapModal === 'function') {
+            window.FirulappGuest.openBranchMapModal({
+              sucursalPublicId: item.sucursalPublicId,
+              nombreEmpresa: item.nombreEmpresa,
+              nombreSucursal: item.nombreSucursal,
+              direccionSucursal: item.direccionSucursal,
+              latitud: item.latitudSucursal,
+              longitud: item.longitudSucursal,
+              distanciaKm: item.distanciaKm
+            });
           }
         });
       });
