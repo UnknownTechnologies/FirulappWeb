@@ -137,16 +137,14 @@
 
           return `
             <article class="store-global-card is-clickable js-product-detail-card" data-idx="${idx}" tabindex="0" role="link" aria-label="Ver detalle de ${escapeHtml(p.nombre)}">
-              <div class="store-global-top">
-                <div class="dir-store-thumb">${imgHtml}</div>
-                <div class="store-global-head">
-                  <div class="dir-store-top">
-                    <span class="dir-badge">${escapeHtml(p.categoria || 'Tienda')}</span>
-                    ${dispBadge}
-                  </div>
-                  <h3>${escapeHtml(p.nombre)}</h3>
-                  <strong class="dir-store-price">${priceStr}</strong>
+              <div class="store-global-media">${imgHtml}</div>
+              <div class="store-global-head">
+                <div class="dir-store-top">
+                  <span class="dir-badge">${escapeHtml(p.categoria || 'Tienda')}</span>
+                  ${dispBadge}
                 </div>
+                <h3>${escapeHtml(p.nombre)}</h3>
+                <strong class="dir-store-price">${priceStr}</strong>
               </div>
 
               ${variantsChips}
