@@ -268,7 +268,7 @@
         </div>
         <div class="guest-app-upsell">
           <strong>🐾 ¿Quieres ver a tu mascota en vivo?</strong>
-          <p>Descarga la app <b>Firulapp</b> e inicia sesión con el <b>mismo correo electrónico</b> para desbloquear streaming LiveKit, expediente clínico, firulAIs y tu muñeco 3D Ghibli.</p>
+          <p>Descarga la app <b>Firulapp</b> e inicia sesión con el <b>mismo correo electrónico</b> para desbloquear streaming LiveKit, expediente clínico, firulAIs y tu animación estilo Ghibli con IA.</p>
         </div>
         <p class="guest-token-note">Código de enlace mágico: <code>${escapeHtml((magicToken || '').slice(0, 12))}…</code></p>
       </article>
