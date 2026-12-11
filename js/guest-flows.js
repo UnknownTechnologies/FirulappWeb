@@ -67,6 +67,17 @@
     }
   }
 
+  function bindDigitsOnlyInput(id, maxLen) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('input', () => {
+      const clean = el.value.replace(/\D/g, '').slice(0, maxLen);
+      if (el.value !== clean) {
+        el.value = clean;
+      }
+    });
+  }
+
   function ensureRecaptchaScript() {
     if (window.grecaptcha && typeof window.grecaptcha.render === 'function') {
       return Promise.resolve();
@@ -567,7 +578,7 @@
               </div>
               <div class="guest-field">
                 <label for="gpTelefono">Teléfono / WhatsApp *</label>
-                <input type="tel" id="gpTelefono" required maxlength="40" placeholder="Ej. 5555-1234" />
+                <input type="tel" id="gpTelefono" required maxlength="15" inputmode="numeric" pattern="[0-9]{7,15}" placeholder="Ej. 55551234" />
               </div>
             </div>
             <div class="guest-form-grid">
@@ -586,7 +597,7 @@
                 <span>🔐 Verificación de apartado por correo</span>
                 <button type="button" class="btn btn-glass-purple guest-otp-btn" id="gpSendOtpBtn">Enviar código</button>
               </div>
-              <input type="text" id="gpOtpInput" maxlength="6" inputmode="numeric" placeholder="Código de 6 dígitos" />
+              <input type="text" id="gpOtpInput" maxlength="6" inputmode="numeric" pattern="[0-9]{6}" placeholder="Código de 6 dígitos" />
               <div class="guest-inline-msg" id="gpOtpStatus"></div>
             </div>
 
@@ -622,6 +633,8 @@
     `;
 
     await renderRecaptchaInto('gpRecaptchaContainer');
+    bindDigitsOnlyInput('gpTelefono', 15);
+    bindDigitsOnlyInput('gpOtpInput', 6);
 
     const updatePrice = () => {
       const unit = selectedVariant ? Number(selectedVariant.precio || 0) : Number(product.precio || 0);
@@ -927,7 +940,7 @@
               </div>
               <div class="guest-field">
                 <label for="gbTelefono">Teléfono / WhatsApp *</label>
-                <input type="tel" id="gbTelefono" maxlength="40" placeholder="Ej. 5511-2233" />
+                <input type="tel" id="gbTelefono" maxlength="15" inputmode="numeric" pattern="[0-9]{7,15}" placeholder="Ej. 55112233" />
               </div>
             </div>
             <div class="guest-form-grid">
@@ -964,7 +977,7 @@
                 <span>🔐 Confirma tu correo para evitar spam</span>
                 <button type="button" class="btn btn-glass-purple guest-otp-btn" id="gbSendOtpBtn">Enviar código</button>
               </div>
-              <input type="text" id="gbOtpInput" maxlength="6" inputmode="numeric" placeholder="Código de 6 dígitos" />
+              <input type="text" id="gbOtpInput" maxlength="6" inputmode="numeric" pattern="[0-9]{6}" placeholder="Código de 6 dígitos" />
               <div class="guest-inline-msg" id="gbOtpStatus"></div>
             </div>
             <div class="guest-inline-msg" id="gbStep3Msg"></div>
@@ -1020,6 +1033,8 @@
         panel.classList.toggle('active', idx + 1 === step);
       });
       if (step === 3) {
+        bindDigitsOnlyInput('gbTelefono', 15);
+        bindDigitsOnlyInput('gbOtpInput', 6);
         await renderRecaptchaInto('gbRecaptchaContainer');
       }
       root.scrollIntoView({ behavior: 'smooth', block: 'start' });

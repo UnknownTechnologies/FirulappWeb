@@ -318,6 +318,28 @@
       });
     }
 
+    const bindDecimalInput = (el) => {
+      if (!el) return;
+      el.addEventListener('keydown', (e) => {
+        if (['e', 'E', '+', '-'].includes(e.key)) {
+          e.preventDefault();
+        }
+      });
+      el.addEventListener('input', () => {
+        let val = el.value.replace(/[^0-9.]/g, '');
+        const dotIdx = val.indexOf('.');
+        if (dotIdx !== -1) {
+          val = val.slice(0, dotIdx + 1) + val.slice(dotIdx + 1).replace(/\./g, '').slice(0, 2);
+        }
+        if (el.value !== val) {
+          el.value = val;
+        }
+      });
+    };
+
+    bindDecimalInput(precioMinInput);
+    bindDecimalInput(precioMaxInput);
+
     if (applyFiltersBtn) {
       applyFiltersBtn.addEventListener('click', () => {
         precioMin = precioMinInput ? precioMinInput.value.trim() : '';
