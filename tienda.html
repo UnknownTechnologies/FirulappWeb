@@ -27,7 +27,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/images/apple-touch-icon.png?v=20261207" />
   <link rel="manifest" href="site.webmanifest?v=20261207" />
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="css/styles.css?v=20261209-2" />
+  <link rel="stylesheet" href="css/styles.css?v=20261211" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" defer></script>
 </head>
 <body class="subpage-body">
@@ -86,12 +86,63 @@
             <button type="button" class="dir-chip active" data-global-cat="Todos">Todos</button>
             <button type="button" class="dir-chip" data-global-cat="Alimento">Alimento</button>
             <button type="button" class="dir-chip" data-global-cat="Farmacia">Farmacia</button>
+            <button type="button" class="dir-chip" data-global-cat="Antiparasitarios">Antiparasitarios</button>
+            <button type="button" class="dir-chip" data-global-cat="Suplementos">Suplementos</button>
             <button type="button" class="dir-chip" data-global-cat="Higiene">Higiene</button>
+            <button type="button" class="dir-chip" data-global-cat="Snacks">Snacks</button>
+            <button type="button" class="dir-chip" data-global-cat="Juguetes">Juguetes</button>
             <button type="button" class="dir-chip" data-global-cat="Accesorios">Accesorios</button>
           </div>
 
-          <div class="dir-actions">
+          <div class="dir-actions store-filter-actions">
+            <select id="globalStoreSort" class="store-sort-select" aria-label="Ordenar productos">
+              <option value="">Ordenar: Relevancia</option>
+              <option value="precio_asc">Menor precio</option>
+              <option value="precio_desc">Mayor precio</option>
+              <option value="distancia">Más cercano</option>
+              <option value="nombre_asc">Nombre (A–Z)</option>
+            </select>
+            <button type="button" class="btn btn-glass-purple store-filters-toggle" id="globalStoreFiltersToggle" aria-expanded="false" aria-controls="storeAdvancedFilters">
+              🎛️ Filtros <span class="store-filter-badge" id="storeFilterCountBadge" hidden>0</span>
+            </button>
             <button type="button" class="btn btn-teal dir-near-btn" id="globalStoreNearMeBtn">📍 Cerca de mí</button>
+          </div>
+        </div>
+
+        <div class="store-advanced-filters" id="storeAdvancedFilters" hidden>
+          <div class="store-filter-field">
+            <label for="filterPrecioMin">Precio mín. (Q)</label>
+            <input type="number" id="filterPrecioMin" min="0" step="1" placeholder="Ej. 50" />
+          </div>
+          <div class="store-filter-field">
+            <label for="filterPrecioMax">Precio máx. (Q)</label>
+            <input type="number" id="filterPrecioMax" min="0" step="1" placeholder="Ej. 500" />
+          </div>
+          <div class="store-filter-field">
+            <label for="filterTalla">Talla</label>
+            <select id="filterTalla">
+              <option value="">Todas las tallas</option>
+              <option value="Única">Única</option>
+              <option value="XS">XS</option>
+              <option value="S">S</option>
+              <option value="M">M</option>
+              <option value="L">L</option>
+              <option value="XL">XL</option>
+              <option value="XXL">XXL</option>
+            </select>
+          </div>
+          <div class="store-filter-field">
+            <label for="filterRadioKm">Radio de distancia</label>
+            <select id="filterRadioKm">
+              <option value="10">Hasta 10 km</option>
+              <option value="25">Hasta 25 km</option>
+              <option value="50" selected>Hasta 50 km</option>
+              <option value="100">Hasta 100 km</option>
+            </select>
+          </div>
+          <div class="store-filter-btns">
+            <button type="button" class="btn btn-teal" id="applyAdvancedFiltersBtn">Aplicar</button>
+            <button type="button" class="btn btn-glass-purple" id="clearAdvancedFiltersBtn">Limpiar</button>
           </div>
         </div>
 
@@ -119,6 +170,6 @@
   <script src="js/remote-config.js"></script>
   <script src="js/main.js"></script>
   <script src="js/guest-flows.js?v=20261209"></script>
-  <script src="js/store-search.js?v=20261209-2"></script>
+  <script src="js/store-search.js?v=20261211"></script>
 </body>
 </html>
