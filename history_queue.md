@@ -9,12 +9,37 @@
 
 | ID Tarea | ID Feature/Fix | Título de la Tarea | Fecha | Agente / Modelo | Estado | Evidencia de Pruebas |
 | :---: | :---: | :--- | :---: | :--- | :---: | :--- |
+| `TASK-02` | `FEAT-094` | **Categorías Ampliadas, Panel de Filtros Avanzados, Ordenamiento y Sincronización URL en `tienda.html`**: Ampliadas las categorías en `tienda.html` (`Antiparasitarios`, `Suplementos`, `Snacks`, `Juguetes`), agregado selector de ordenamiento (`precio_asc`, `precio_desc`, `distancia`, `nombre_asc`), panel colapsable de filtros (rango de precio `Q`, talla, radio `10..100 km`) con badge contador, sincronización bidireccional con `URLSearchParams` en `js/store-search.js` y estilos responsivos en `css/styles.css` (`node --check`: OK) | 2026-12-11 | `Gemini 4 Hydrogen (Medium) (Antigravity)` | `Aprobado` | `test_evidence/FEAT-094/TASK-02/` |
 | `TASK-01` | `FIX-136` | **Actualización de Referencias de Avatar 3D a Animación Estilo Ghibli con IA (`index.html` + `guest-flows.js`)**: Reemplazo de todas las menciones visibles a `"Muñeco 3D"`, `"Avatar 3D"`, `"Avatares 3D"` y `"Escenario 3D"` por `"Animación estilo Ghibli con IA"` / `"Animación Ghibli IA"` en `index.html` (hero phone preview, sección `#firulais`, tarjeta `Animación estilo Ghibli de Max ✨` y planes `#planes`) y en `js/guest-flows.js` (`guest-app-upsell`), evitando publicidad engañosa (`node --check`: OK, 0 menciones visibles restantes) | 2026-12-10 | `Gemini 4 Hydrogen (Medium) (Antigravity)` | `Aprobado` | `test_evidence/FIX-136/TASK-01/` |
 | `TASK-03` | `FIX-131` | **Fotos de Productos Más Grandes en Vista General de Tienda (`store-search.js` + `styles.css`)**: Reestructuración de `.store-global-card` en `js/store-search.js` con contenedor superior ancho completo `.store-global-media` (`height: 210px`, `object-fit: cover`) en `css/styles.css`, ampliación de `.dir-store-thumb` de `64px` a `96px` para tarjetas de sucursal/relacionados y *cache-busting* `?v=20261209-2` en `tienda.html`, `explorar.html` y `producto.html` (`node --check`: OK) | 2026-12-09 | `Gemini 4 Hydrogen (Medium) (Antigravity)` | `Aprobado` | `test_evidence/FIX-131/TASK-03/` |
 | `TASK-02` | `FIX-129` | **Ajuste de Caché Edge para `/sitemap-productos.xml` (`src/worker.js`)**: Reducción de `cf.cacheTtl` y `Cache-Control max-age` de `1800s` (30 min) a `300s` (5 min) en `handleSitemapProductos` para reflejar altas/bajas y cambios de productos en `sitemap-productos.xml` sin demoras prolongadas (`node --check`: OK) | 2026-12-09 | `Gemini 4 Hydrogen (Medium) (Antigravity)` | `Aprobado` | `test_evidence/FEAT-091/TASK-02/` |
 | `TASK-02` | `FEAT-091` | **SEO Indexable de Productos (`/p/<slug>--<guid>`), Cloudflare Worker with Static Assets (`src/worker.js` + `wrangler.jsonc` + `HTMLRewriter` + JSON-LD `Product` `GTQ`/`es-GT`) y `<sitemapindex>`**: Creación de `src/worker.js`, `wrangler.jsonc` (`name: "firulappweb"`, `run_worker_first: ["/p/*", "/sitemap-productos.xml"]`) y `.assetsignore` para pre-render SEO (`lang="es-GT"`, `<title>`, `<meta description>`, `<link canonical>`, Open Graph, JSON-LD `Product` con `GTQ`/`addressCountry="GT"`/`AggregateRating`, y `data-product-id`) y proxy `/sitemap-productos.xml` hacia `GET /api/Public/sitemap-productos.xml`; `sitemap-pages.xml`, `<sitemapindex>` en `sitemap.xml`, `lang="es-GT"` en HTMLs principales, rutas root-relative en `producto.html`, navegación SEO `/p/<slug>--<guid>` en `guest-flows.js` con retrocompatibilidad `?producto=` y *cache-busting* `?v=20261209` (`node --check`: OK) | 2026-12-09 | `Gemini 4 Hydrogen (Medium) (Antigravity)` | `Aprobado` | `test_evidence/FEAT-091/TASK-02/` |
 | `TASK-02` | `FIX-128` | **Marcadores estilo Explorar/Móvil en Diálogo "Mostrar en mapa" + Visibilidad Garantizada de "Productos relacionados"**: Reemplazo de `.firulapp-map-pin` en `openBranchMapModal` (`js/guest-flows.js`) por la estructura oficial `.firulapp-marker.is-selected` > `.firulapp-marker-inner` > `.firulapp-marker-pin` (SVG huella oficial) + `.firulapp-marker-label` (réplica de `directory-map.js` y `myMap.dart`); renderizado permanente de `#pdpRelacionadosSection` en `producto.html` (grilla cuando hay ítems o estado vacío con enlace a `tienda.html`) y *cache-busting* `?v=20261208-4` en HTMLs (`node --check`: OK) | 2026-12-08 | `Gemini 4 Hydrogen (Medium) (Antigravity)` | `Aprobado` | `test_evidence/FIX-128/TASK-02/` |
 | `TASK-02` | `FIX-127` | **Página Dedicada de Detalle de Producto (`producto.html`) + Tarjetas Clicables + Modal de Mapa + Reseñas y Relacionados**: Creación de `producto.html` con galería/variantes interactivas, selector de cantidad, paso de `variante`/`cantidad` a `comprar.html`, modal interactivo de mapa (`MapLibre GL JS` + cálculo de distancia) en `tienda.html` y `producto.html`, pestañas de reseñas de producto (`IDProductoEmpresa`) y sucursal, formulario de reseña verificada, grilla de productos relacionados, tarjetas clicables en `store-search.js` y `directory-map.js`, estilos `.pdp-*` en `styles.css` y *cache-busting* `?v=20261208-3` (`node --check`: OK) | 2026-12-08 | `Gemini 4 Hydrogen (Medium) (Antigravity)` | `Aprobado` | `test_evidence/FIX-127/TASK-02/` |
+
+---
+
+### `FEAT-094` / `TASK-02`: Categorías Ampliadas, Filtros Avanzados, Ordenamiento y URLs Compartibles en `tienda.html`
+* **Feature / Fix ID**: `FEAT-094`
+* **Tarea ID**: `TASK-02`
+* **Fecha**: `2026-12-11`
+* **Agente / Modelo**: `Gemini 4 Hydrogen (Medium) (Antigravity)`
+* **Rama**: `dev_psamayoa`
+* **Estado de Calidad (DoD)**: `Aprobado` (`node --check` exitoso en `js/store-search.js`)
+* **Evidencias**: [`test_evidence/FEAT-094/TASK-02/web_validation.txt`](./test_evidence/FEAT-094/TASK-02/web_validation.txt)
+
+#### 1. Contexto y Requerimiento
+Mejorar la experiencia de descubrimiento y compra Guest en `tienda.html` incorporando categorías específicas de veterinaria/petshop, ordenamiento, rango de precios, talla, radio configurable y URLs compartibles.
+
+#### 2. Archivos Creados y Modificados
+| Archivo | Tipo de Cambio | Descripción del Cambio |
+| :--- | :---: | :--- |
+| `tienda.html` | Modificado | Categorías ampliadas, selector `#globalStoreSort`, botón `#globalStoreFiltersToggle` y panel `#storeAdvancedFilters` (`?v=20261211`). |
+| `js/store-search.js` | Modificado | Lectura/escritura de filtros en `URLSearchParams`, badge contador y envío de `orden`, `precioMin`, `precioMax`, `talla` y `radioKm` a `GET /api/Public/tienda/buscar`. |
+| `css/styles.css` | Modificado | Estilos `.store-filter-actions`, `.store-sort-select`, `.store-filter-badge` y `.store-advanced-filters`. |
+
+#### 3. Validación y Pruebas
+* `node --check FirulappWeb/js/store-search.js`: **OK** (`NODE_CHECK_OK`).
 
 ---
 
