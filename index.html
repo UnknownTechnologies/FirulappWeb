@@ -765,7 +765,7 @@
         <form class="contact-form" id="contactForm">
           <input type="text" id="contactName" maxlength="150" placeholder="Tu nombre o nombre de tu clínica" required />
           <input type="email" id="contactEmail" maxlength="180" placeholder="Correo electrónico" required />
-          <input type="tel" id="contactPhone" maxlength="40" placeholder="Teléfono o WhatsApp (opcional)" />
+          <input type="tel" id="contactPhone" maxlength="15" inputmode="numeric" pattern="[0-9]{7,15}" placeholder="Teléfono o WhatsApp (opcional, solo dígitos)" />
           <select id="contactType">
             <option value="clinica">Soy veterinaria / groomista / hotel (B2B)</option>
             <option value="tutor">Soy tutor de mascota (App Móvil)</option>

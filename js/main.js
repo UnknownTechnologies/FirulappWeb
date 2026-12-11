@@ -232,6 +232,16 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   if (contactForm) {
+    const contactPhoneInput = document.getElementById('contactPhone');
+    if (contactPhoneInput) {
+      contactPhoneInput.addEventListener('input', () => {
+        const clean = contactPhoneInput.value.replace(/\D/g, '').slice(0, 15);
+        if (contactPhoneInput.value !== clean) {
+          contactPhoneInput.value = clean;
+        }
+      });
+    }
+
     resolveApiBase()
       .then((apiBase) => fetch(`${apiBase}/Public/contacto/config`))
       .then((res) => (res.ok ? res.json() : null))
