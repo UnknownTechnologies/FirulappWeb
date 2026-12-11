@@ -17,16 +17,67 @@
     const grid = document.getElementById('globalStoreGrid');
     const searchInput = document.getElementById('globalStoreSearch');
     const chips = Array.from(document.querySelectorAll('[data-global-cat]'));
+    const sortSelect = document.getElementById('globalStoreSort');
+    const filtersToggle = document.getElementById('globalStoreFiltersToggle');
+    const filtersPanel = document.getElementById('storeAdvancedFilters');
+    const filterCountBadge = document.getElementById('storeFilterCountBadge');
+    const precioMinInput = document.getElementById('filterPrecioMin');
+    const precioMaxInput = document.getElementById('filterPrecioMax');
+    const tallaSelect = document.getElementById('filterTalla');
+    const radioKmSelect = document.getElementById('filterRadioKm');
+    const applyFiltersBtn = document.getElementById('applyAdvancedFiltersBtn');
+    const clearFiltersBtn = document.getElementById('clearAdvancedFiltersBtn');
     const nearMeBtn = document.getElementById('globalStoreNearMeBtn');
     const countBadge = document.getElementById('globalStoreCountBadge');
     const sourceBadge = document.getElementById('globalStoreSourceBadge');
 
     if (!grid) return;
 
-    let activeCategory = 'Todos';
-    let searchTerm = '';
+    const urlParams = new URLSearchParams(window.location.search);
+    let activeCategory = urlParams.get('categoria') || 'Todos';
+    let searchTerm = urlParams.get('q') || '';
+    let activeSort = urlParams.get('orden') || '';
+    let precioMin = urlParams.get('precioMin') || '';
+    let precioMax = urlParams.get('precioMax') || '';
+    let activeTalla = urlParams.get('talla') || '';
+    let radioKm = urlParams.get('radioKm') || '50';
     let userCoords = null;
     let debounceTimer = null;
+
+    if (searchInput && searchTerm) searchInput.value = searchTerm;
+    if (sortSelect && activeSort) sortSelect.value = activeSort;
+    if (precioMinInput && precioMin) precioMinInput.value = precioMin;
+    if (precioMaxInput && precioMax) precioMaxInput.value = precioMax;
+    if (tallaSelect && activeTalla) tallaSelect.value = activeTalla;
+    if (radioKmSelect && radioKm) radioKmSelect.value = radioKm;
+    chips.forEach((c) => c.classList.toggle('active', c.dataset.globalCat === activeCategory));
+
+    function updateFilterBadgeAndUrl() {
+      let activeFilters = 0;
+      if (precioMin) activeFilters += 1;
+      if (precioMax) activeFilters += 1;
+      if (activeTalla) activeFilters += 1;
+      if (radioKm && radioKm !== '50') activeFilters += 1;
+
+      if (filterCountBadge) {
+        filterCountBadge.textContent = String(activeFilters);
+        filterCountBadge.hidden = activeFilters === 0;
+      }
+
+      const nextUrlParams = new URLSearchParams();
+      if (searchTerm) nextUrlParams.set('q', searchTerm);
+      if (activeCategory && activeCategory !== 'Todos') nextUrlParams.set('categoria', activeCategory);
+      if (activeSort) nextUrlParams.set('orden', activeSort);
+      if (precioMin) nextUrlParams.set('precioMin', precioMin);
+      if (precioMax) nextUrlParams.set('precioMax', precioMax);
+      if (activeTalla) nextUrlParams.set('talla', activeTalla);
+      if (radioKm && radioKm !== '50') nextUrlParams.set('radioKm', radioKm);
+      const qs = nextUrlParams.toString();
+      const targetUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+      window.history.replaceState(null, '', targetUrl);
+    }
+
+    updateFilterBadgeAndUrl();
 
     function escapeHtml(str) {
       return String(str || '')
@@ -47,10 +98,14 @@
       const params = new URLSearchParams();
       if (searchTerm) params.set('q', searchTerm);
       if (activeCategory && activeCategory !== 'Todos') params.set('categoria', activeCategory);
+      if (activeSort) params.set('orden', activeSort);
+      if (precioMin) params.set('precioMin', precioMin);
+      if (precioMax) params.set('precioMax', precioMax);
+      if (activeTalla) params.set('talla', activeTalla);
       if (userCoords) {
         params.set('lat', String(userCoords.lat));
         params.set('lon', String(userCoords.lng));
-        params.set('radioKm', '50');
+        params.set('radioKm', radioKm || '50');
       }
 
       const controller = new AbortController();
@@ -105,10 +160,7 @@
         const clearBtn = document.getElementById('globalStoreClearBtn');
         if (clearBtn) {
           clearBtn.addEventListener('click', () => {
-            searchTerm = '';
-            activeCategory = 'Todos';
-            if (searchInput) searchInput.value = '';
-            chips.forEach((c) => c.classList.toggle('active', c.dataset.globalCat === 'Todos'));
+            resetAllFilters();
             fetchProducts();
           });
         }
@@ -214,9 +266,28 @@
       });
     }
 
+    function resetAllFilters() {
+      searchTerm = '';
+      activeCategory = 'Todos';
+      activeSort = '';
+      precioMin = '';
+      precioMax = '';
+      activeTalla = '';
+      radioKm = '50';
+      if (searchInput) searchInput.value = '';
+      if (sortSelect) sortSelect.value = '';
+      if (precioMinInput) precioMinInput.value = '';
+      if (precioMaxInput) precioMaxInput.value = '';
+      if (tallaSelect) tallaSelect.value = '';
+      if (radioKmSelect) radioKmSelect.value = '50';
+      chips.forEach((c) => c.classList.toggle('active', c.dataset.globalCat === 'Todos'));
+      updateFilterBadgeAndUrl();
+    }
+
     if (searchInput) {
       searchInput.addEventListener('input', (e) => {
         searchTerm = e.target.value.trim();
+        updateFilterBadgeAndUrl();
         clearTimeout(debounceTimer);
         debounceTimer = setTimeout(fetchProducts, 300);
       });
@@ -226,9 +297,44 @@
       chip.addEventListener('click', () => {
         activeCategory = chip.dataset.globalCat || 'Todos';
         chips.forEach((c) => c.classList.toggle('active', c === chip));
+        updateFilterBadgeAndUrl();
         fetchProducts();
       });
     });
+
+    if (sortSelect) {
+      sortSelect.addEventListener('change', () => {
+        activeSort = sortSelect.value;
+        updateFilterBadgeAndUrl();
+        fetchProducts();
+      });
+    }
+
+    if (filtersToggle && filtersPanel) {
+      filtersToggle.addEventListener('click', () => {
+        const isHidden = filtersPanel.hidden;
+        filtersPanel.hidden = !isHidden;
+        filtersToggle.setAttribute('aria-expanded', String(isHidden));
+      });
+    }
+
+    if (applyFiltersBtn) {
+      applyFiltersBtn.addEventListener('click', () => {
+        precioMin = precioMinInput ? precioMinInput.value.trim() : '';
+        precioMax = precioMaxInput ? precioMaxInput.value.trim() : '';
+        activeTalla = tallaSelect ? tallaSelect.value : '';
+        radioKm = radioKmSelect ? radioKmSelect.value : '50';
+        updateFilterBadgeAndUrl();
+        fetchProducts();
+      });
+    }
+
+    if (clearFiltersBtn) {
+      clearFiltersBtn.addEventListener('click', () => {
+        resetAllFilters();
+        fetchProducts();
+      });
+    }
 
     if (nearMeBtn) {
       nearMeBtn.addEventListener('click', () => {
