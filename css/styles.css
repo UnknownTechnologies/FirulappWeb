@@ -237,7 +237,26 @@ button {
 .nav-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+}
+
+.nav-actions .btn {
+  padding: 10px 18px;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.btn-partner {
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--dark-purple);
+  border: 1.5px solid rgba(93, 63, 211, 0.35);
+  box-shadow: 0 4px 14px rgba(34, 24, 69, 0.06);
+}
+
+.btn-partner:hover {
+  background: #ffffff;
+  border-color: var(--primary-purple);
+  color: var(--primary-purple);
 }
 
 .btn {
@@ -1894,6 +1913,8 @@ section {
 
   .navbar.mobile-open .nav-actions {
     display: flex;
+    flex-direction: column;
+    gap: 10px;
     width: 100%;
     padding-bottom: 8px;
   }

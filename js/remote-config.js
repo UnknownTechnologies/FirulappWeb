@@ -5,6 +5,7 @@
 (function () {
   const FALLBACK_QA_API_BASE = 'https://vinicio973-001-site5.ftempurl.com/api';
   const FALLBACK_LOCAL_API_BASE = 'http://localhost:5165/api';
+  const FALLBACK_PORTAL_URL = 'https://portal.firulapp.com';
 
   const FIREBASE_WEB_CONFIG = {
     apiKey: 'AIzaSyDe7gaPFEK2w7QY5_wV7NoZdspRkUqA9ZM',
@@ -76,6 +77,7 @@
 
   let resolvedPromise = null;
   let cachedRecaptchaSiteKey = null;
+  let cachedPortalUrl = FALLBACK_PORTAL_URL;
 
   async function resolveRemoteConfig() {
     if (isLocalHost()) {
@@ -103,7 +105,8 @@
         rc.defaultConfig = {
           backend_api_url: FALLBACK_QA_API_BASE,
           backend_api_url_qa: FALLBACK_QA_API_BASE,
-          recaptcha_site_key: ''
+          recaptcha_site_key: '',
+          b2b_portal_url: FALLBACK_PORTAL_URL
         };
 
         await rc.fetchAndActivate();
@@ -111,8 +114,12 @@
         const prodUrl = rc.getValue('backend_api_url').asString().trim();
         const qaUrl = rc.getValue('backend_api_url_qa').asString().trim();
         const rcSiteKey = rc.getValue('recaptcha_site_key').asString().trim();
+        const rcPortalUrl = rc.getValue('b2b_portal_url').asString().trim();
         if (rcSiteKey) {
           cachedRecaptchaSiteKey = rcSiteKey;
+        }
+        if (rcPortalUrl) {
+          cachedPortalUrl = /^https?:\/\//i.test(rcPortalUrl) ? rcPortalUrl.replace(/\/+$/, '') : `https://${rcPortalUrl.replace(/\/+$/, '')}`;
         }
 
         const chosen = isProdHost() ? (prodUrl || qaUrl) : (qaUrl || prodUrl);
@@ -135,6 +142,10 @@
     async getRecaptchaSiteKey() {
       await this.getApiBase();
       return cachedRecaptchaSiteKey;
+    },
+    async getPortalUrl() {
+      await this.getApiBase();
+      return cachedPortalUrl || FALLBACK_PORTAL_URL;
     }
   };
 })();
