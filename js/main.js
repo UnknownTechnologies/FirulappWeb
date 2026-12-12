@@ -18,6 +18,19 @@ document.addEventListener('DOMContentLoaded', () => {
   const toastEl = document.getElementById('firulappToast');
 
   // =========================================================================
+  // 0. Enlaces dinámicos al Portal B2B (portal.firulapp.com)
+  // =========================================================================
+  const portalLinks = Array.from(document.querySelectorAll('[data-portal-link]'));
+  if (portalLinks.length && window.FirulappConfig?.getPortalUrl) {
+    window.FirulappConfig.getPortalUrl().then((portalUrl) => {
+      if (!portalUrl) return;
+      portalLinks.forEach((el) => {
+        el.setAttribute('href', portalUrl);
+      });
+    }).catch(() => {});
+  }
+
+  // =========================================================================
   // 1. Menú Móvil
   // =========================================================================
   if (navToggle && navbar) {
