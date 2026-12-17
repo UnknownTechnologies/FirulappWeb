@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es-GT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Confirmación de operación procesada mediante Recurrente en Firulapp." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#7713B5" />
+  <title>Operación Completada — Firulapp</title>
+  <link rel="icon" href="/favicon.ico?v=20261207" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/images/favicon-48x48.png?v=20261207" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/assets/images/favicon-96x96.png?v=20261207" />
+  <link rel="icon" type="image/png" sizes="144x144" href="/assets/images/favicon-144x144.png?v=20261207" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/images/favicon-192x192.png?v=20261207" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png?v=20261207" />
+  <link rel="manifest" href="/site.webmanifest?v=20261207" />
+  <link rel="stylesheet" href="/css/styles.css?v=20261217" />
+</head>
+<body class="subpage-body">
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- Navbar Flotante Glassmorphism -->
+  <header class="navbar" id="navbar">
+    <a href="/index.html#inicio" class="nav-brand">
+      <img src="/assets/images/logo_app.png" alt="Logo oficial Firulapp" />
+      <span>Firul<span class="brand-accent">app</span></span>
+    </a>
+
+    <ul class="nav-links" id="navLinks">
+      <li><a href="/index.html#quienes-somos">Quiénes Somos</a></li>
+      <li><a href="/explorar.html">Explorar Mapa</a></li>
+      <li><a href="/tienda.html">Tienda</a></li>
+      <li><a href="/mi-reserva.html">Mi Reserva</a></li>
+      <li><a href="/index.html#planes">Planes</a></li>
+    </ul>
+
+    <div class="nav-actions">
+      <a href="https://portal.firulapp.com" class="btn btn-partner" data-portal-link rel="noopener">¿Eres socio?</a>
+      <a href="/index.html#contacto" class="btn btn-teal">Únete a Firulapp</a>
+    </div>
+
+    <button class="nav-toggle" id="navToggle" aria-label="Abrir menú">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </header>
+
+  <main class="subpage-main">
+    <section class="directory-section subpage-store">
+      <div class="container payment-status-wrap">
+        <article class="payment-status-card" aria-labelledby="paymentSuccessTitle">
+          <div class="payment-status-icon is-success" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+          </div>
+          <span class="section-tag teal">Recurrente • Operación Exitosa</span>
+          <h1 id="paymentSuccessTitle">¡Proceso completado con éxito!</h1>
+          <p class="payment-status-desc">
+            Tu operación en la pasarela segura de <strong>Recurrente</strong> ha finalizado correctamente.
+            Firulapp sincronizará la confirmación automáticamente en tu cuenta.
+          </p>
+          <p class="payment-status-note">
+            Ya puedes cerrar esta pestaña y regresar a la aplicación o al Portal Web B2B para continuar.
+          </p>
+          <div class="payment-status-actions">
+            <button type="button" class="btn btn-teal" id="btnClosePaymentTab">Cerrar esta pestaña</button>
+            <a href="https://portal.firulapp.com" class="btn btn-glass-purple" data-portal-link rel="noopener">Ir al Portal B2B</a>
+            <a href="/index.html" class="btn btn-outline-purple">Volver al inicio</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom" style="border-top: none; padding-top: 0;">
+        <span>© 2026 Firulapp — UnknownTechnologies.</span>
+        <span><a href="/index.html">Inicio</a> • <a href="/explorar.html">Explorar Mapa</a> • <a href="/tienda.html">Tienda</a> • <a href="/mi-reserva.html">Mi Reserva</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="firulapp-toast" id="firulappToast" role="status" aria-live="polite"></div>
+
+  <script src="/js/remote-config.js"></script>
+  <script src="/js/main.js"></script>
+  <script>
+    (function () {
+      var btn = document.getElementById('btnClosePaymentTab');
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        window.close();
+        var toast = document.getElementById('firulappToast');
+        if (toast) {
+          toast.textContent = 'Ya puedes cerrar esta pestaña manualmente y volver a Firulapp.';
+          toast.classList.add('visible');
+          setTimeout(function () { toast.classList.remove('visible'); }, 4000);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

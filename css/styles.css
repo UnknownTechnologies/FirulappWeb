@@ -4160,3 +4160,94 @@ section {
   gap: 8px;
   align-items: center;
 }
+
+/* ============================================================
+   PÁGINAS DE RETORNO DE PASARELA RECURRENTE (/pagos/exito y /pagos/cancelado)
+   ============================================================ */
+.payment-status-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: calc(100vh - 280px);
+  padding: 24px 0 48px;
+}
+
+.payment-status-card {
+  width: 100%;
+  max-width: 580px;
+  background: #ffffff;
+  border-radius: 28px;
+  padding: 40px 32px;
+  text-align: center;
+  border: 1px solid rgba(119, 19, 181, 0.12);
+  box-shadow: 0 20px 50px rgba(36, 16, 56, 0.1);
+}
+
+.payment-status-icon {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 20px;
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.payment-status-icon svg {
+  width: 36px;
+  height: 36px;
+}
+
+.payment-status-icon.is-success {
+  background: rgba(1, 200, 180, 0.14);
+  color: #009c8c;
+}
+
+.payment-status-icon.is-canceled {
+  background: rgba(235, 32, 134, 0.12);
+  color: #eb2086;
+}
+
+.payment-status-card h1 {
+  margin: 14px 0 12px;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  color: #241038;
+}
+
+.payment-status-desc {
+  margin: 0 0 12px;
+  color: #4a2470;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.payment-status-note {
+  margin: 0 0 26px;
+  color: #6b5882;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.payment-status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+.section-tag.pink {
+  background: rgba(235, 32, 134, 0.12);
+  color: #c8146e;
+}
+
+@media (max-width: 600px) {
+  .payment-status-card {
+    padding: 30px 20px;
+    border-radius: 22px;
+  }
+
+  .payment-status-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
