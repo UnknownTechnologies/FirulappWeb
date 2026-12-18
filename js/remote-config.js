@@ -1,8 +1,11 @@
 /**
  * Firulapp Web - Resolución dinámica de Backend URL vía Firebase Remote Config
- * Proyecto: firulappoauth2 (mismas llaves que firulapp y firulapp_admin: backend_api_url / backend_api_url_qa)
+ * Proyecto: firulappoauth2 (mismas llaves que firulapp y firulapp_admin:
+ *   backend_api_url / backend_api_url_pilot / backend_api_url_qa)
  */
 (function () {
+  const FALLBACK_PROD_API_BASE = 'https://api.firulapp.com/api';
+  const FALLBACK_PILOT_API_BASE = 'https://firulapp-gateway-pilot-105364537080.us-south1.run.app/api';
   const FALLBACK_QA_API_BASE = 'https://vinicio973-001-site5.ftempurl.com/api';
   const FALLBACK_LOCAL_API_BASE = 'http://localhost:5165/api';
   const FALLBACK_PORTAL_URL = 'https://portal.firulapp.com';
@@ -16,14 +19,49 @@
     appId: '1:105364537080:web:b517f94aa307f34daac50d'
   };
 
-  function isLocalHost() {
-    const h = window.location.hostname;
+  function getHost(hostname) {
+    return String(hostname != null ? hostname : window.location.hostname).trim().toLowerCase();
+  }
+
+  function isLocalHost(hostname) {
+    const h = getHost(hostname);
     return h === 'localhost' || h === '127.0.0.1';
   }
 
-  function isProdHost() {
-    const h = window.location.hostname.toLowerCase();
+  function isProdHost(hostname) {
+    const h = getHost(hostname);
     return h === 'firulapp.com' || h === 'www.firulapp.com';
+  }
+
+  function isPilotHost(hostname) {
+    const h = getHost(hostname);
+    return h === 'pilot.firulapp.com' || h === 'piloto.firulapp.com';
+  }
+
+  function isQaHost(hostname) {
+    const h = getHost(hostname);
+    return h === 'qa.firulapp.com';
+  }
+
+  function resolveEnvironment(hostname) {
+    if (isLocalHost(hostname)) return 'local';
+    if (isProdHost(hostname)) return 'prod';
+    if (isPilotHost(hostname)) return 'pilot';
+    if (isQaHost(hostname)) return 'qa';
+    return 'qa';
+  }
+
+  function getFallbackApiBaseForEnv(env) {
+    if (env === 'local') return FALLBACK_LOCAL_API_BASE;
+    if (env === 'prod') return FALLBACK_PROD_API_BASE;
+    if (env === 'pilot') return FALLBACK_PILOT_API_BASE;
+    return FALLBACK_QA_API_BASE;
+  }
+
+  function normalizePortalUrl(rawInput) {
+    const trimmed = String(rawInput || '').trim().replace(/\/+$/, '');
+    if (!trimmed) return FALLBACK_PORTAL_URL;
+    return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
   }
 
   function normalizeApiBase(rawInput) {
@@ -80,9 +118,12 @@
   let cachedPortalUrl = FALLBACK_PORTAL_URL;
 
   async function resolveRemoteConfig() {
-    if (isLocalHost()) {
+    const env = resolveEnvironment();
+    if (env === 'local') {
       return FALLBACK_LOCAL_API_BASE;
     }
+
+    const envFallback = getFallbackApiBaseForEnv(env);
 
     try {
       const timeoutPromise = new Promise((_, reject) =>
@@ -93,7 +134,7 @@
         await loadScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js');
         await loadScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-remote-config-compat.js');
 
-        if (!window.firebase) return FALLBACK_QA_API_BASE;
+        if (!window.firebase) return envFallback;
 
         if (!window.firebase.apps.length) {
           window.firebase.initializeApp(FIREBASE_WEB_CONFIG);
@@ -103,36 +144,57 @@
         rc.settings.minimumFetchIntervalMillis = 60000;
         rc.settings.fetchTimeoutMillis = 4000;
         rc.defaultConfig = {
-          backend_api_url: FALLBACK_QA_API_BASE,
+          backend_api_url: FALLBACK_PROD_API_BASE,
+          backend_api_url_pilot: FALLBACK_PILOT_API_BASE,
           backend_api_url_qa: FALLBACK_QA_API_BASE,
           recaptcha_site_key: '',
-          b2b_portal_url: FALLBACK_PORTAL_URL
+          b2b_portal_url: FALLBACK_PORTAL_URL,
+          b2b_portal_url_pilot: FALLBACK_PORTAL_URL,
+          b2b_portal_url_qa: FALLBACK_PORTAL_URL
         };
 
         await rc.fetchAndActivate();
 
         const prodUrl = rc.getValue('backend_api_url').asString().trim();
+        const pilotUrl = rc.getValue('backend_api_url_pilot').asString().trim();
         const qaUrl = rc.getValue('backend_api_url_qa').asString().trim();
         const rcSiteKey = rc.getValue('recaptcha_site_key').asString().trim();
-        const rcPortalUrl = rc.getValue('b2b_portal_url').asString().trim();
+        const rcPortalProd = rc.getValue('b2b_portal_url').asString().trim();
+        const rcPortalPilot = rc.getValue('b2b_portal_url_pilot').asString().trim();
+        const rcPortalQa = rc.getValue('b2b_portal_url_qa').asString().trim();
+
         if (rcSiteKey) {
           cachedRecaptchaSiteKey = rcSiteKey;
         }
-        if (rcPortalUrl) {
-          cachedPortalUrl = /^https?:\/\//i.test(rcPortalUrl) ? rcPortalUrl.replace(/\/+$/, '') : `https://${rcPortalUrl.replace(/\/+$/, '')}`;
+
+        if (env === 'prod') {
+          cachedPortalUrl = normalizePortalUrl(rcPortalProd);
+          return normalizeApiBase(prodUrl || FALLBACK_PROD_API_BASE);
         }
 
-        const chosen = isProdHost() ? (prodUrl || qaUrl) : (qaUrl || prodUrl);
-        return normalizeApiBase(chosen || FALLBACK_QA_API_BASE);
+        if (env === 'pilot') {
+          cachedPortalUrl = normalizePortalUrl(rcPortalPilot || rcPortalProd);
+          return normalizeApiBase(pilotUrl || FALLBACK_PILOT_API_BASE);
+        }
+
+        cachedPortalUrl = normalizePortalUrl(rcPortalQa || rcPortalProd);
+        return normalizeApiBase(qaUrl || FALLBACK_QA_API_BASE);
       })();
 
       return await Promise.race([fetchPromise, timeoutPromise]);
     } catch (_) {
-      return FALLBACK_QA_API_BASE;
+      return envFallback;
     }
   }
 
   window.FirulappConfig = {
+    getEnvironment() {
+      return resolveEnvironment();
+    },
+    isProdHost,
+    isPilotHost,
+    isQaHost,
+    resolveEnvironment,
     getApiBase() {
       if (!resolvedPromise) {
         resolvedPromise = resolveRemoteConfig();
