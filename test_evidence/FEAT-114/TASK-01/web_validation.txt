@@ -1,0 +1,14 @@
+SYNTAX_OK: FirulappWeb/js/remote-config.js
+SYNTAX_OK: FirulappWeb/js/main.js
+SYNTAX_OK: FirulappWeb/js/store-search.js
+SYNTAX_OK: FirulappWeb/js/directory-map.js
+SYNTAX_OK: FirulappWeb/js/guest-flows.js
+SYNTAX_OK: FirulappWeb/src/worker.js
+PASS: firulapp.com -> env=prod, api=https://api.firulapp.com/api, portal=https://portal.firulapp.com
+PASS: www.firulapp.com -> env=prod, api=https://api.firulapp.com/api, portal=https://portal.firulapp.com
+PASS: pilot.firulapp.com -> env=pilot, api=https://api-pilot.firulapp.com/api, portal=https://portal-pilot.firulapp.com
+PASS: qa.firulapp.com -> env=qa, api=https://api-qa.firulapp.com/api, portal=https://portal-qa.firulapp.com
+PASS: localhost -> env=local, api=http://localhost:5165/api, portal=https://portal.firulapp.com
+PASS: pilot.firulapp.com -> env=pilot, api=https://firulapp-gateway-pilot-105364537080.us-south1.run.app/api, portal=https://portal.firulapp.com (fallback)
+PASS: firulapp.com -> env=prod, api=https://api.firulapp.com/api, portal=https://portal.firulapp.com (fallback)
+ALL_REMOTE_CONFIG_TESTS_PASSED
