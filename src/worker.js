@@ -6,10 +6,37 @@
  */
 
 const DEFAULT_API_BASE = 'https://vinicio973-001-site5.ftempurl.com/api';
+const DEFAULT_PILOT_API_BASE = 'https://firulapp-gateway-pilot-105364537080.us-south1.run.app/api';
+const DEFAULT_PROD_API_BASE = 'https://api.firulapp.com/api';
 const GUID_REGEX = /([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 
-function resolveApiBase(env) {
-  const raw = (env && (env.FIRULAPP_API_BASE || env.FIRULAPP_PROD_API_BASE)) || DEFAULT_API_BASE;
+function getRequestHostname(request) {
+  if (!request || !request.url) return '';
+  try {
+    return new URL(request.url).hostname.toLowerCase();
+  } catch (_) {
+    return '';
+  }
+}
+
+function isNonIndexableHost(hostname) {
+  return hostname === 'qa.firulapp.com' || hostname === 'pilot.firulapp.com' || hostname === 'piloto.firulapp.com';
+}
+
+function resolveApiBase(env, request) {
+  if (env && env.FIRULAPP_API_BASE) {
+    return String(env.FIRULAPP_API_BASE).trim().replace(/\/+$/, '');
+  }
+  const hostname = getRequestHostname(request);
+  if (hostname === 'firulapp.com' || hostname === 'www.firulapp.com') {
+    const raw = (env && env.FIRULAPP_PROD_API_BASE) || DEFAULT_PROD_API_BASE;
+    return String(raw).trim().replace(/\/+$/, '');
+  }
+  if (hostname === 'pilot.firulapp.com' || hostname === 'piloto.firulapp.com') {
+    const raw = (env && env.FIRULAPP_PILOT_API_BASE) || DEFAULT_PILOT_API_BASE;
+    return String(raw).trim().replace(/\/+$/, '');
+  }
+  const raw = (env && env.FIRULAPP_QA_API_BASE) || DEFAULT_API_BASE;
   return String(raw).trim().replace(/\/+$/, '');
 }
 
@@ -38,8 +65,8 @@ function safeJsonLd(obj) {
   return JSON.stringify(obj).replace(/</g, '\\u003c');
 }
 
-async function handleSitemapProductos(env) {
-  const apiBase = resolveApiBase(env);
+async function handleSitemapProductos(env, request) {
+  const apiBase = resolveApiBase(env, request);
 
   try {
     const resp = await fetch(`${apiBase}/Public/sitemap-productos.xml`, {
@@ -91,7 +118,9 @@ async function handleProductSeoPage(request, env, pathname) {
   }
 
   const guid = match[1].toLowerCase();
-  const apiBase = resolveApiBase(env);
+  const hostname = getRequestHostname(request);
+  const nonIndexable = isNonIndexableHost(hostname);
+  const apiBase = resolveApiBase(env, request);
   let detail = null;
 
   try {
@@ -220,7 +249,7 @@ async function handleProductSeoPage(request, env, pathname) {
     })
     .on('meta[name="robots"]', {
       element(el) {
-        el.setAttribute('content', 'index, follow');
+        el.setAttribute('content', nonIndexable ? 'noindex, nofollow' : 'index, follow');
       }
     })
     .on('head', {
@@ -237,6 +266,9 @@ async function handleProductSeoPage(request, env, pathname) {
   const headers = new Headers(baseResp.headers);
   headers.set('Content-Type', 'text/html; charset=utf-8');
   headers.set('Cache-Control', 'public, max-age=120, s-maxage=300');
+  if (nonIndexable) {
+    headers.set('X-Robots-Tag', 'noindex, nofollow');
+  }
 
   return rewriter.transform(
     new Response(baseResp.body, {
@@ -253,7 +285,7 @@ export default {
 
     if (request.method === 'GET' || request.method === 'HEAD') {
       if (pathname === '/sitemap-productos.xml') {
-        return handleSitemapProductos(env);
+        return handleSitemapProductos(env, request);
       }
 
       if (pathname.startsWith('/p/')) {
