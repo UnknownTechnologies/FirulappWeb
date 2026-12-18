@@ -1,0 +1,16 @@
+=== FEAT-112 / TASK-01 Validation ===
+NODE_CHECK_OK: FirulappWeb/js/directory-map.js
+NODE_CHECK_OK: FirulappWeb/js/guest-flows.js
+NODE_CHECK_OK: FirulappWeb/js/main.js
+NODE_CHECK_OK: FirulappWeb/js/remote-config.js
+NODE_CHECK_OK: FirulappWeb/js/store-search.js
+FILE_EXISTS: FirulappWeb/pagos/exito.html
+NOINDEX_OK: FirulappWeb/pagos/exito.html
+PORTAL_LINK_OK: FirulappWeb/pagos/exito.html
+CLOSE_BTN_OK: FirulappWeb/pagos/exito.html
+CSS_LINK_OK: FirulappWeb/pagos/exito.html
+FILE_EXISTS: FirulappWeb/pagos/cancelado.html
+NOINDEX_OK: FirulappWeb/pagos/cancelado.html
+PORTAL_LINK_OK: FirulappWeb/pagos/cancelado.html
+CLOSE_BTN_OK: FirulappWeb/pagos/cancelado.html
+CSS_LINK_OK: FirulappWeb/pagos/cancelado.html

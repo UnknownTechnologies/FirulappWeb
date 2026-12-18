@@ -1,0 +1,12 @@
+OK: FirulappWeb/js/directory-map.js
+OK: FirulappWeb/js/guest-flows.js
+OK: FirulappWeb/js/main.js
+OK: FirulappWeb/js/remote-config.js
+OK: FirulappWeb/js/store-search.js
+FirulappWeb/comprar.html:1
+FirulappWeb/explorar.html:1
+FirulappWeb/index.html:2
+FirulappWeb/mi-reserva.html:1
+FirulappWeb/producto.html:1
+FirulappWeb/reservar.html:1
+FirulappWeb/tienda.html:1

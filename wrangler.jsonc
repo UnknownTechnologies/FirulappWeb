@@ -1,0 +1,13 @@
+{
+  "name": "firulappweb",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-12-01",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/p/*",
+      "/sitemap-productos.xml"
+    ]
+  }
+}

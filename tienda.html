@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es-GT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Busca productos, alimentos, farmacia y accesorios para tu mascota en todas las veterinarias afiliadas a Firulapp." />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#7713B5" />
+  <link rel="canonical" href="https://firulapp.com/tienda" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Firulapp" />
+  <meta property="og:title" content="Tienda Global de Mascotas — Firulapp" />
+  <meta property="og:description" content="Consulta precios y disponibilidad de alimentos, farmacia y accesorios en veterinarias afiliadas a Firulapp." />
+  <meta property="og:url" content="https://firulapp.com/tienda" />
+  <meta property="og:image" content="https://firulapp.com/assets/images/logo_app.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Tienda Global de Mascotas — Firulapp" />
+  <meta name="twitter:description" content="Busca productos para tu mascota en tiempo real en veterinarias cercanas." />
+  <meta name="twitter:image" content="https://firulapp.com/assets/images/logo_app.png" />
+  <title>Tienda Global — Firulapp</title>
+
+  <link rel="icon" href="favicon.ico?v=20261207" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="48x48" href="assets/images/favicon-48x48.png?v=20261207" />
+  <link rel="icon" type="image/png" sizes="96x96" href="assets/images/favicon-96x96.png?v=20261207" />
+  <link rel="icon" type="image/png" sizes="144x144" href="assets/images/favicon-144x144.png?v=20261207" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/images/favicon-192x192.png?v=20261207" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/images/apple-touch-icon.png?v=20261207" />
+  <link rel="manifest" href="site.webmanifest?v=20261207" />
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+  <link rel="stylesheet" href="css/styles.css?v=20261211" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" defer></script>
+</head>
+<body class="subpage-body">
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- Navbar Flotante Glassmorphism -->
+  <header class="navbar" id="navbar">
+    <a href="index.html#inicio" class="nav-brand">
+      <img src="assets/images/logo_app.png" alt="Logo oficial Firulapp" />
+      <span>Firul<span class="brand-accent">app</span></span>
+    </a>
+
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html#quienes-somos">Quiénes Somos</a></li>
+      <li><a href="explorar.html">Explorar Mapa</a></li>
+      <li><a href="tienda.html" class="nav-active">Tienda</a></li>
+      <li><a href="index.html#clinicas">Para Clínicas</a></li>
+      <li><a href="index.html#planes">Planes</a></li>
+    </ul>
+
+    <div class="nav-actions">
+      <a href="https://portal.firulapp.com" class="btn btn-partner" data-portal-link rel="noopener">¿Eres socio?</a>
+      <a href="index.html#contacto" class="btn btn-teal">Únete a Firulapp</a>
+    </div>
+
+    <button class="nav-toggle" id="navToggle" aria-label="Abrir menú">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </header>
+
+  <main class="subpage-main">
+    <section class="directory-section subpage-store">
+      <div class="container">
+        <div class="subpage-header">
+          <div>
+            <span class="section-tag teal">Click &amp; Collect en Veterinarias</span>
+            <h1>Busca productos para tu mascota en tiendas cercanas</h1>
+            <p>Consulta precios y disponibilidad en tiempo real en todas las clínicas afiliadas antes de visitar o apartar en Firulapp.</p>
+          </div>
+          <a href="explorar.html" class="btn btn-glass-purple">🗺️ Ver Mapa de Clínicas →</a>
+        </div>
+
+        <div class="dir-toolbar">
+          <div class="dir-search-box">
+            <span class="dir-search-icon" aria-hidden="true">🔍</span>
+            <input
+              type="search"
+              id="globalStoreSearch"
+              placeholder="Buscar producto (ej. Bravecto, NexGard, Pro Plan, champú)..."
+              aria-label="Buscar producto global"
+            />
+          </div>
+
+          <div class="dir-chips" role="tablist" aria-label="Categoría de producto">
+            <button type="button" class="dir-chip active" data-global-cat="Todos">Todos</button>
+            <button type="button" class="dir-chip" data-global-cat="Alimento">Alimento</button>
+            <button type="button" class="dir-chip" data-global-cat="Farmacia">Farmacia</button>
+            <button type="button" class="dir-chip" data-global-cat="Antiparasitarios">Antiparasitarios</button>
+            <button type="button" class="dir-chip" data-global-cat="Suplementos">Suplementos</button>
+            <button type="button" class="dir-chip" data-global-cat="Higiene">Higiene</button>
+            <button type="button" class="dir-chip" data-global-cat="Snacks">Snacks</button>
+            <button type="button" class="dir-chip" data-global-cat="Juguetes">Juguetes</button>
+            <button type="button" class="dir-chip" data-global-cat="Accesorios">Accesorios</button>
+          </div>
+
+          <div class="dir-actions store-filter-actions">
+            <select id="globalStoreSort" class="store-sort-select" aria-label="Ordenar productos">
+              <option value="">Ordenar: Relevancia</option>
+              <option value="precio_asc">Menor precio</option>
+              <option value="precio_desc">Mayor precio</option>
+              <option value="distancia">Más cercano</option>
+              <option value="nombre_asc">Nombre (A–Z)</option>
+            </select>
+            <button type="button" class="btn btn-glass-purple store-filters-toggle" id="globalStoreFiltersToggle" aria-expanded="false" aria-controls="storeAdvancedFilters">
+              🎛️ Filtros <span class="store-filter-badge" id="storeFilterCountBadge" hidden>0</span>
+            </button>
+            <button type="button" class="btn btn-teal dir-near-btn" id="globalStoreNearMeBtn">📍 Cerca de mí</button>
+          </div>
+        </div>
+
+        <div class="store-advanced-filters" id="storeAdvancedFilters" hidden>
+          <div class="store-filter-field">
+            <label for="filterPrecioMin">Precio mín. (Q)</label>
+            <input type="number" id="filterPrecioMin" min="0" step="0.01" inputmode="decimal" placeholder="Ej. 50.00" />
+          </div>
+          <div class="store-filter-field">
+            <label for="filterPrecioMax">Precio máx. (Q)</label>
+            <input type="number" id="filterPrecioMax" min="0" step="0.01" inputmode="decimal" placeholder="Ej. 500.00" />
+          </div>
+          <div class="store-filter-field">
+            <label for="filterTalla">Talla</label>
+            <select id="filterTalla">
+              <option value="">Todas las tallas</option>
+              <option value="Única">Única</option>
+              <option value="XS">XS</option>
+              <option value="S">S</option>
+              <option value="M">M</option>
+              <option value="L">L</option>
+              <option value="XL">XL</option>
+              <option value="XXL">XXL</option>
+            </select>
+          </div>
+          <div class="store-filter-field">
+            <label for="filterRadioKm">Radio de distancia</label>
+            <select id="filterRadioKm">
+              <option value="10">Hasta 10 km</option>
+              <option value="25">Hasta 25 km</option>
+              <option value="50" selected>Hasta 50 km</option>
+              <option value="100">Hasta 100 km</option>
+            </select>
+          </div>
+          <div class="store-filter-btns">
+            <button type="button" class="btn btn-teal" id="applyAdvancedFiltersBtn">Aplicar</button>
+            <button type="button" class="btn btn-glass-purple" id="clearAdvancedFiltersBtn">Limpiar</button>
+          </div>
+        </div>
+
+        <div class="dir-status-bar">
+          <span class="dir-count-pill" id="globalStoreCountBadge">Cargando...</span>
+          <span class="dir-source-pill" id="globalStoreSourceBadge">Conectando...</span>
+        </div>
+
+        <div class="store-global-grid" id="globalStoreGrid" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom" style="border-top: none; padding-top: 0;">
+        <span>© 2026 Firulapp — UnknownTechnologies.</span>
+        <span><a href="index.html">Inicio</a> • <a href="explorar.html">Explorar Mapa</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="firulapp-toast" id="firulappToast" role="status" aria-live="polite"></div>
+
+  <script src="js/remote-config.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/guest-flows.js?v=20261209"></script>
+  <script src="js/store-search.js?v=20261211"></script>
+</body>
+</html>

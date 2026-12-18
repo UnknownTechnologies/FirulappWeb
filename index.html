@@ -1,12 +1,55 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-GT">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Firulapp: la plataforma integral que conecta tutores de mascotas con veterinarias, groomistas, paseadores y hoteles verificados con monitoreo en vivo e IA." />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#7713B5" />
+  <link rel="canonical" href="https://firulapp.com/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Firulapp" />
+  <meta property="og:title" content="Firulapp — Todo el cuidado de tu mascota en un solo lugar" />
+  <meta property="og:description" content="Conecta con veterinarias, groomistas, paseadores y hoteles verificados en Guatemala. Monitoreo en vivo, tienda Click &amp; Collect e IA veterinaria firulAIs." />
+  <meta property="og:url" content="https://firulapp.com/" />
+  <meta property="og:image" content="https://firulapp.com/assets/images/logo_app.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Firulapp — Todo el cuidado de tu mascota en un solo lugar" />
+  <meta name="twitter:description" content="Veterinarias, groomistas, paseadores, hoteles verificados y tienda de mascotas en Guatemala." />
+  <meta name="twitter:image" content="https://firulapp.com/assets/images/logo_app.png" />
   <title>Firulapp — Todo el cuidado de tu mascota en un solo lugar</title>
-  <link rel="icon" type="image/png" href="assets/images/logo_app.png" />
-  <link rel="stylesheet" href="css/styles.css" />
+
+  <link rel="icon" href="favicon.ico?v=20261207" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="48x48" href="assets/images/favicon-48x48.png?v=20261207" />
+  <link rel="icon" type="image/png" sizes="96x96" href="assets/images/favicon-96x96.png?v=20261207" />
+  <link rel="icon" type="image/png" sizes="144x144" href="assets/images/favicon-144x144.png?v=20261207" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/images/favicon-192x192.png?v=20261207" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/images/apple-touch-icon.png?v=20261207" />
+  <link rel="manifest" href="site.webmanifest?v=20261207" />
+
+  <link rel="stylesheet" href="css/styles.css?v=20261201-3" />
+  <script src="https://www.google.com/recaptcha/api.js?onload=onFirulappRecaptchaLoad&render=explicit" async defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "name": "Firulapp",
+        "url": "https://firulapp.com",
+        "logo": "https://firulapp.com/assets/images/logo_app.png",
+        "description": "Plataforma integral B2B2C para el cuidado de mascotas en Guatemala: veterinarias, groomistas, paseadores, hoteles y tienda."
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "Firulapp",
+        "applicationCategory": "LifestyleApplication",
+        "operatingSystem": "Android, iOS, Web",
+        "url": "https://firulapp.com"
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <!-- Barra superior de progreso de lectura -->
@@ -21,13 +64,15 @@
 
     <ul class="nav-links" id="navLinks">
       <li><a href="#quienes-somos">Quiénes Somos</a></li>
-      <li><a href="#que-hacemos">Qué Hacemos</a></li>
+      <li><a href="explorar.html">Explorar Mapa</a></li>
+      <li><a href="tienda.html">Tienda</a></li>
       <li><a href="#firulais">firulAIs</a></li>
       <li><a href="#clinicas">Para Clínicas</a></li>
       <li><a href="#planes">Planes</a></li>
     </ul>
 
     <div class="nav-actions">
+      <a href="https://portal.firulapp.com" class="btn btn-partner" data-portal-link rel="noopener">¿Eres socio?</a>
       <a href="#contacto" class="btn btn-teal">Únete a Firulapp</a>
     </div>
 
@@ -122,7 +167,7 @@
                 <div class="phone-mini-icon teal">🤖</div>
                 <div>
                   <h4>firulAIs Activo</h4>
-                  <span>Expediente clínico + Muñeco 3D listo</span>
+                  <span>Expediente clínico + Animación Ghibli IA</span>
                 </div>
               </div>
             </div>
@@ -312,7 +357,189 @@
   </section>
 
   <!-- ======================================================================
-       SECCIÓN DESTACADA: firulAIs & MUÑECO 3D
+       SECCIÓN DESTACADA: TIENDA FIRULAPP (B2C & B2B)
+       ====================================================================== -->
+  <section id="tienda" class="store-section">
+    <div class="parallax-layer" aria-hidden="true">
+      <div class="float-shape section-shape-blob" style="top: 8%; left: -80px;" data-parallax data-speed="0.18"></div>
+      <span class="float-shape shape-paw" style="bottom: 10%; right: 4%; color: var(--primary-pink); opacity: 0.08;" data-parallax data-speed="-0.16">🛍️</span>
+    </div>
+
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-tag">Tienda Firulapp &amp; Click &amp; Collect</span>
+        <h2>Compra en segundos cerca de ti o vende tu catálogo sin comisiones ocultas</h2>
+        <p>Conectamos el inventario real de veterinarias y comercios con tutores que buscan alimento, farmacia, higiene y accesorios al mejor precio.</p>
+      </div>
+
+      <!-- Flujo intuitivo de 3 pasos -->
+      <div class="store-steps-bar reveal" aria-label="Cómo funciona Tienda Firulapp">
+        <div class="store-step-pill">
+          <span class="store-step-num">1</span>
+          <div>
+            <strong>Busca en vivo</strong>
+            <span>Stock y distancia real en km</span>
+          </div>
+        </div>
+        <div class="store-step-pill">
+          <span class="store-step-num">2</span>
+          <div>
+            <strong>Paga o aparta</strong>
+            <span>Billetera 1-clic, ACH 0% o mostrador</span>
+          </div>
+        </div>
+        <div class="store-step-pill">
+          <span class="store-step-num">3</span>
+          <div>
+            <strong>Recoge sin filas</strong>
+            <span>O anéxalo a tu cita / hotel</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="store-showcase-grid">
+        <!-- Tarjeta B2C: Tutores -->
+        <article class="store-card store-card-b2c reveal">
+          <div class="store-card-header">
+            <div class="store-card-icon b2c" aria-hidden="true">🛍️</div>
+            <div>
+              <span class="store-audience-badge b2c">Para Tutores · B2C</span>
+              <h3>Encuentra, aparta y recoge sin filas</h3>
+            </div>
+          </div>
+
+          <p class="store-card-lead">Consulta disponibilidad real en múltiples clínicas desde un solo buscador, sin preguntar sucursal por sucursal.</p>
+
+          <!-- Vista previa visual estilo app -->
+          <div class="store-mini-preview" aria-label="Vista previa del buscador de tienda">
+            <div class="store-mini-search">
+              <span aria-hidden="true">🔍</span>
+              <span class="store-mini-query">Bravecto 10–20 kg · Cerca de ti</span>
+              <span class="store-mini-live">En vivo</span>
+            </div>
+            <div class="store-mini-cats">
+              <span class="active">💊 Farmacia</span>
+              <span>🦴 Alimento</span>
+              <span>🧴 Higiene</span>
+              <span>🎾 Accesorios</span>
+            </div>
+            <div class="store-mini-items">
+              <div class="store-mini-item">
+                <div class="store-mini-thumb">💊</div>
+                <div class="store-mini-info">
+                  <strong>Bravecto Masticable</strong>
+                  <small>Clínica Huellitas · 0.8 km</small>
+                </div>
+                <div class="store-mini-price">
+                  <strong>Q245.00</strong>
+                  <span>Pick-up hoy</span>
+                </div>
+              </div>
+              <div class="store-mini-item">
+                <div class="store-mini-thumb">🦴</div>
+                <div class="store-mini-info">
+                  <strong>Pro Plan Adulto 3 kg</strong>
+                  <small>Vet San Lucas · 1.4 km</small>
+                </div>
+                <div class="store-mini-price">
+                  <strong>Q198.00</strong>
+                  <span>Disponible</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="store-benefit-list">
+            <div class="store-benefit-item">
+              <span class="store-benefit-badge" aria-hidden="true">📍</span>
+              <div>
+                <strong>Precio exacto y distancia en km</strong>
+                <p>Compara inventario real entre veterinarias cercanas al instante.</p>
+              </div>
+            </div>
+            <div class="store-benefit-item">
+              <span class="store-benefit-badge" aria-hidden="true">💳</span>
+              <div>
+                <strong>Pago flexible a tu medida</strong>
+                <p>Paga en 1 clic con Billetera / ACH 0% o aparta para pagar en mostrador.</p>
+              </div>
+            </div>
+            <div class="store-benefit-item">
+              <span class="store-benefit-badge" aria-hidden="true">🚗</span>
+              <div>
+                <strong>Cross-selling con tus reservas</strong>
+                <p>Anexa productos a una cita o estadía de hotel para recibirlos con el piloto.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="store-card-actions">
+            <a href="tienda.html" class="btn btn-primary store-cta-full">Explorar Tienda en Vivo</a>
+          </div>
+        </article>
+
+        <!-- Tarjeta B2B: Empresas -->
+        <article class="store-card store-card-b2b reveal">
+          <div class="store-card-header">
+            <div class="store-card-icon b2b" aria-hidden="true">🏪</div>
+            <div>
+              <span class="store-audience-badge b2b">Para Empresas · B2B</span>
+              <h3>Tu vitrina digital por sucursal en minutos</h3>
+            </div>
+          </div>
+
+          <p class="store-card-lead">Expone tu catálogo comercial ante tutores geolocalizados cerca de tu clínica y aumenta el ticket promedio de cada visita.</p>
+
+          <div class="store-b2b-highlights">
+            <div class="store-b2b-stat">
+              <strong>100%</strong>
+              <span>De tus precios</span>
+            </div>
+            <div class="store-b2b-stat">
+              <strong>24h</strong>
+              <span>Liquidación bancaria</span>
+            </div>
+            <div class="store-b2b-stat">
+              <strong>SignalR</strong>
+              <span>Alertas en vivo</span>
+            </div>
+          </div>
+
+          <div class="store-benefit-list">
+            <div class="store-benefit-item">
+              <span class="store-benefit-badge" aria-hidden="true">📦</span>
+              <div>
+                <strong>Catálogo categorizado por sede</strong>
+                <p>Alimentos, farmacia, higiene y accesorios con control de stock independiente por sucursal.</p>
+              </div>
+            </div>
+            <div class="store-benefit-item">
+              <span class="store-benefit-badge" aria-hidden="true">⚡</span>
+              <div>
+                <strong>Órdenes Pick-up en tiempo real</strong>
+                <p>Recibe y prepara pedidos desde tu panel de Reservas con notificaciones instantáneas.</p>
+              </div>
+            </div>
+            <div class="store-benefit-item">
+              <span class="store-benefit-badge" aria-hidden="true">🏦</span>
+              <div>
+                <strong>Liquidación directa sin intermediación</strong>
+                <p>Recibe el monto íntegro de tus productos al siguiente día hábil directo en tu cuenta bancaria.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="store-card-actions" style="display: flex; flex-direction: column; gap: 10px;">
+            <a href="#contacto" class="btn btn-teal store-cta-full">Publicar mi Catálogo</a>
+            <a href="https://portal.firulapp.com" class="btn btn-partner store-cta-full" data-portal-link rel="noopener">¿Ya eres socio? Ir al Portal B2B</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       SECCIÓN DESTACADA: firulAIs & ANIMACIÓN GHIBLI CON IA
        ====================================================================== -->
   <section id="firulais" class="ai-showcase">
     <div class="parallax-layer" aria-hidden="true">
@@ -323,14 +550,14 @@
     <div class="container ai-grid">
       <div class="reveal">
         <span class="section-tag">Inteligencia Artificial Contextual</span>
-        <h2>Conoce a <strong>firulAIs</strong> y el Escenario 3D de tu mascota</h2>
+        <h2>Conoce a <strong>firulAIs</strong> y la Animación estilo Ghibli con IA de tu mascota</h2>
         <p>
           Más que un chatbot genérico: nuestro asistente impulsado por Google Gemini lee el expediente clínico real de tu mascota (alergias, peso, edad y tratamientos activos) para orientarte con precisión y ayudarte a agendar en segundos.
         </p>
         <ul class="ai-checklist">
           <li><span class="check-badge">✓</span> Pre-consultas preventivas basadas en alergias y recetas activas.</li>
           <li><span class="check-badge">✓</span> Agenda citas o actualiza perfiles conversando naturalmente.</li>
-          <li><span class="check-badge">✓</span> <strong>Muñeco 3D con IA</strong>: crea un avatar animado de cuerpo completo desde 1–3 fotos (1.ª generación gratis).</li>
+          <li><span class="check-badge">✓</span> <strong>Animación estilo Ghibli con IA</strong>: crea un avatar animado de cuerpo completo desde 1–3 fotos (1.ª generación gratis).</li>
           <li><span class="check-badge">✓</span> <strong>Agente de Voz B2B</strong> para recepción automatizada en clínicas.</li>
         </ul>
         <a href="#planes" class="btn btn-teal">Ver Beneficios Premium</a>
@@ -356,10 +583,10 @@
         </div>
 
         <div class="pet-3d-stage">
-          <img src="assets/images/genres.png" alt="Escenario 3D de mascota" />
+          <img src="assets/images/max_ghibli_avatar.png" alt="Avatar animado estilo Ghibli con IA de Max" />
           <div>
-            <strong style="display: block; font-size: 0.96rem;">Escenario Muñeco 3D de Max ✨</strong>
-            <small style="color: rgba(255,255,255,0.82);">Generado con IA preservando su rostro, pelaje y raza</small>
+            <strong style="display: block; font-size: 0.96rem;">Animación estilo Ghibli de Max ✨</strong>
+            <small style="color: rgba(255,255,255,0.82);">Avatar animado estilo Ghibli generado con IA preservando su rostro, pelaje y raza</small>
           </div>
         </div>
       </div>
@@ -446,7 +673,7 @@
             <li>Perfiles y expediente clínico digital</li>
             <li>Agendamiento de citas, hotel y pick-up</li>
             <li>Tracking paso a paso en tiempo real</li>
-            <li>1 generación gratis de Muñeco 3D con IA</li>
+            <li>1 generación gratis de Animación estilo Ghibli con IA</li>
           </ul>
           <a href="#contacto" class="btn btn-outline-purple">Comenzar Gratis</a>
         </div>
@@ -455,10 +682,10 @@
           <span class="pricing-badge">Más Popular</span>
           <h3>Firulapp Premium</h3>
           <div class="pricing-price">$10 <span>USD / mes</span></div>
-          <p class="pricing-desc">Tranquilidad total con video en vivo, IA ilimitada y avatares 3D.</p>
+          <p class="pricing-desc">Tranquilidad total con video en vivo, IA ilimitada y animaciones Ghibli con IA.</p>
           <ul class="pricing-list">
             <li>2 transmisiones en vivo al mes (LiveKit)</li>
-            <li>2 generaciones de Muñeco 3D al mes</li>
+            <li>2 animaciones estilo Ghibli con IA al mes</li>
             <li>Consultas ilimitadas con firulAIs</li>
             <li>Acceso prioritario a funciones exclusivas</li>
           </ul>
@@ -471,7 +698,7 @@
           <p class="pricing-desc">Sin compromisos mensuales, úsalo solo cuando lo necesites.</p>
           <ul class="pricing-list">
             <li>Live Streaming Pay-as-you-go: $5.00 USD</li>
-            <li>Pack Extra de 2 Muñecos 3D: $3.00 USD</li>
+            <li>Pack Extra de 2 Animaciones Ghibli con IA: $3.00 USD</li>
             <li>Pago en 1 clic desde Mi Billetera</li>
             <li>Transferencia ACH local con 0% comisión</li>
           </ul>
@@ -538,13 +765,17 @@
         </div>
 
         <form class="contact-form" id="contactForm">
-          <input type="text" id="contactName" placeholder="Tu nombre o nombre de tu clínica" required />
-          <input type="email" id="contactEmail" placeholder="Correo electrónico" required />
+          <input type="text" id="contactName" maxlength="150" placeholder="Tu nombre o nombre de tu clínica" required />
+          <input type="email" id="contactEmail" maxlength="180" placeholder="Correo electrónico" required />
+          <input type="tel" id="contactPhone" maxlength="15" inputmode="numeric" pattern="[0-9]{7,15}" placeholder="Teléfono o WhatsApp (opcional, solo dígitos)" />
           <select id="contactType">
-            <option value="tutor">Soy tutor de mascota (App Móvil)</option>
             <option value="clinica">Soy veterinaria / groomista / hotel (B2B)</option>
+            <option value="tutor">Soy tutor de mascota (App Móvil)</option>
           </select>
-          <button type="submit" class="btn btn-teal">Solicitar Acceso</button>
+          <textarea id="contactMessage" maxlength="1000" rows="3" placeholder="Cuéntanos sobre tu clínica, sucursales o consulta (opcional)"></textarea>
+          <input type="text" id="contactWebsite" name="website" class="contact-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <div id="recaptchaContainer" class="recaptcha-box"></div>
+          <button type="submit" id="contactSubmitBtn" class="btn btn-teal">Solicitar Acceso</button>
         </form>
       </div>
     </div>
@@ -571,8 +802,9 @@
           <ul>
             <li><a href="#quienes-somos">Quiénes Somos</a></li>
             <li><a href="#que-hacemos">Para Tutores</a></li>
+            <li><a href="explorar.html">Explorar Mapa</a></li>
+            <li><a href="tienda.html">Tienda Global</a></li>
             <li><a href="#clinicas">Para Clínicas</a></li>
-            <li><a href="#firulais">firulAIs &amp; 3D</a></li>
           </ul>
         </div>
 
@@ -606,6 +838,7 @@
   <!-- Toast reutilizable -->
   <div class="firulapp-toast" id="firulappToast" role="status" aria-live="polite"></div>
 
-  <script src="js/main.js"></script>
+  <script src="js/remote-config.js"></script>
+  <script src="js/main.js?v=20261201-2"></script>
 </body>
 </html>

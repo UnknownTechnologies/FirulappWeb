@@ -1,0 +1,11 @@
+src
+wrangler.jsonc
+.assetsignore
+.git
+.github
+.firebase
+.firebaserc
+firebase.json
+history_queue.md
+README.md
+test_evidence
