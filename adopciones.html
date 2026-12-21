@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adopción Responsable de Mascotas | Firulapp</title>
+  <meta name="description" content="Encuentra perros y gatos en adopción gratuita y responsable en Guatemala a través de Firulapp." />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <a href="index.html" class="nav-brand">
+      <img src="assets/images/logo_app.png" alt="Firulapp" />
+      <span>Firul<span class="brand-accent">app</span></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html">Inicio</a></li>
+      <li><a href="explorar.html">Explorar Mapa</a></li>
+      <li><a href="tienda.html">Tienda</a></li>
+      <li><a href="adopciones.html">Adopciones</a></li>
+    </ul>
+  </nav>
+
+  <main style="max-width:1180px;margin:100px auto 60px;padding:0 20px;">
+    <header style="margin-bottom:24px;">
+      <span class="section-tag">100% Adopción Gratuita y Responsable</span>
+      <h1 style="margin:8px 0;">Adopta a tu próximo mejor amigo</h1>
+      <p style="color:#6b7280;">Prohibida la venta o cobro de animales. Todas las adopciones se gestionan de forma segura dentro de Firulapp.</p>
+    </header>
+
+    <section style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px;background:#fff;padding:16px;border-radius:16px;box-shadow:0 4px 16px rgba(0,0,0,0.05);">
+      <input id="filterQuery" type="text" placeholder="Buscar por nombre o raza..." style="flex:1;min-width:200px;padding:10px 12px;border:1px solid #e5e7eb;border-radius:10px;" />
+      <select id="filterTipo" style="padding:10px 12px;border:1px solid #e5e7eb;border-radius:10px;">
+        <option value="">Todas las especies</option>
+        <option value="1">Perros</option>
+        <option value="2">Gatos</option>
+      </select>
+      <select id="filterTamano" style="padding:10px 12px;border:1px solid #e5e7eb;border-radius:10px;">
+        <option value="">Todos los tamaños</option>
+        <option value="Pequeno">Pequeño</option>
+        <option value="Mediano">Mediano</option>
+        <option value="Grande">Grande</option>
+      </select>
+      <label style="display:flex;align-items:center;gap:6px;font-size:14px;"><input id="filterVacunado" type="checkbox" /> Vacunado</label>
+      <label style="display:flex;align-items:center;gap:6px;font-size:14px;"><input id="filterEsterilizado" type="checkbox" /> Esterilizado</label>
+      <button id="btnFiltrarAdopciones" type="button" class="btn-primary" style="padding:10px 18px;border-radius:10px;border:none;cursor:pointer;">Filtrar</button>
+    </section>
+
+    <section id="adopcionesGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:20px;"></section>
+  </main>
+
+  <script src="js/remote-config.js"></script>
+  <script src="js/adopciones.js"></script>
+</body>
+</html>
