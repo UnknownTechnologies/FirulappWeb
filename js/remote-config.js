@@ -5,8 +5,8 @@
  */
 (function () {
   const FALLBACK_PROD_API_BASE = 'https://api.firulapp.com/api';
-  const FALLBACK_PILOT_API_BASE = 'https://firulapp-gateway-pilot-105364537080.us-south1.run.app/api';
-  const FALLBACK_QA_API_BASE = 'https://vinicio973-001-site5.ftempurl.com/api';
+  const FALLBACK_PILOT_API_BASE = 'https://api-pilot.firulapp.com/api';
+  const FALLBACK_QA_API_BASE = 'https://api-qa.firulapp.com/api';
   const FALLBACK_LOCAL_API_BASE = 'http://localhost:5165/api';
   const FALLBACK_PORTAL_URL = 'https://portal.firulapp.com';
 
