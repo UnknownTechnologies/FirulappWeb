@@ -46,7 +46,7 @@
     const h = window.location.hostname;
     cachedApiBase = (h === 'localhost' || h === '127.0.0.1')
       ? 'http://localhost:5165/api'
-      : 'https://vinicio973-001-site5.ftempurl.com/api';
+      : 'https://api-qa.firulapp.com/api';
     return cachedApiBase;
   }
 

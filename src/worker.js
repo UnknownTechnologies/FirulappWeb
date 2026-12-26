@@ -5,8 +5,8 @@
  * - Demás rutas: Delegadas a env.ASSETS
  */
 
-const DEFAULT_API_BASE = 'https://vinicio973-001-site5.ftempurl.com/api';
-const DEFAULT_PILOT_API_BASE = 'https://firulapp-gateway-pilot-105364537080.us-south1.run.app/api';
+const DEFAULT_API_BASE = 'https://api-qa.firulapp.com/api';
+const DEFAULT_PILOT_API_BASE = 'https://api-pilot.firulapp.com/api';
 const DEFAULT_PROD_API_BASE = 'https://api.firulapp.com/api';
 const GUID_REGEX = /([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 
