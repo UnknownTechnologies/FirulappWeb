@@ -15,6 +15,13 @@
       .replace(/'/g, '&#39;');
   }
 
+  function buildWhatsAppUrl(rawPhone, petName) {
+    var digits = String(rawPhone || '').replace(/[^0-9]/g, '');
+    if (!digits) return '';
+    var text = encodeURIComponent('Hola, vi a ' + (petName || 'esta mascota') + ' en adopción en Firulapp y me gustaría más información.');
+    return 'https://wa.me/' + digits + '?text=' + text;
+  }
+
   async function loadCatalogo() {
     var grid = document.getElementById('adopcionesGrid');
     if (!grid) return;
@@ -57,6 +64,11 @@
         var badge = (p.esRefugioVerificado || p.EsRefugioVerificado)
           ? '<span style="background:#e6f7f5;color:#0d9488;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:700;">Refugio Verificado</span>'
           : '';
+        var waRaw = p.contactoWhatsApp || p.ContactoWhatsApp || '';
+        var waUrl = buildWhatsAppUrl(waRaw, p.nombreMascota || p.NombreMascota);
+        var waBtn = waUrl
+          ? '<a href="' + escapeHtml(waUrl) + '" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;padding:9px 12px;border-radius:12px;background:#e7f9ee;color:#075e54;font-weight:700;font-size:13px;border:1px solid #a7f3d0;">WhatsApp: ' + escapeHtml(waRaw) + '</a>'
+          : '';
 
         return '<article class="card" style="background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px rgba(17,24,39,0.06);display:flex;flex-direction:column;">' +
           '<img src="' + escapeHtml(img) + '" alt="' + nombre + '" style="width:100%;height:210px;object-fit:cover;">' +
@@ -65,6 +77,7 @@
           '<h3 style="margin:0;font-size:18px;color:#2b124c;">' + nombre + '</h3>' + badge +
           '</div>' +
           '<p style="margin:0;font-size:13px;color:#6b7280;">' + especie + ' · ' + tam + ' · ' + edad + ' meses · ' + dep + '</p>' +
+          waBtn +
           '<a href="adopcion.html?id=' + encodeURIComponent(pubId) + '" class="btn-primary" style="margin-top:auto;text-align:center;text-decoration:none;padding:10px 14px;border-radius:12px;">Ver ficha de adopción</a>' +
           '</div></article>';
       }).join('');
@@ -100,6 +113,11 @@
       var hist = escapeHtml(p.historia || p.Historia || '');
       var reqs = escapeHtml(p.requisitosAdopcion || p.RequisitosAdopcion || '');
       var pubNombre = escapeHtml(p.publicadorNombreVisible || p.PublicadorNombreVisible || 'Tutor Firulapp');
+      var waRaw = p.contactoWhatsApp || p.ContactoWhatsApp || '';
+      var waUrl = buildWhatsAppUrl(waRaw, p.nombreMascota || p.NombreMascota);
+      var waAction = waUrl
+        ? '<a href="' + escapeHtml(waUrl) + '" target="_blank" rel="noopener noreferrer" style="text-decoration:none;padding:12px 20px;border-radius:14px;background:#e7f9ee;color:#075e54;font-weight:700;border:1px solid #a7f3d0;">WhatsApp: ' + escapeHtml(waRaw) + '</a>'
+        : '';
 
       container.innerHTML =
         '<div style="background:#fff;border-radius:22px;padding:24px;box-shadow:0 12px 30px rgba(17,24,39,0.08);max-width:780px;margin:0 auto;">' +
@@ -111,6 +129,7 @@
         (hist ? '<h3 style="margin-top:16px;">Historia</h3><p style="line-height:1.6;">' + hist + '</p>' : '') +
         (reqs ? '<h3 style="margin-top:16px;">Requisitos</h3><p style="line-height:1.6;">' + reqs + '</p>' : '') +
         '<div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:22px;">' +
+        waAction +
         '<a href="firulapp://adopciones/' + encodeURIComponent(id) + '" class="btn-primary" style="text-decoration:none;padding:12px 20px;border-radius:14px;">Quiero adoptar en Firulapp</a>' +
         '<button id="btnShareAdopcion" type="button" style="padding:12px 18px;border-radius:14px;border:1px solid #d1d5db;background:#fff;cursor:pointer;">Compartir</button>' +
         '<button id="btnReportAdopcion" type="button" style="padding:12px 18px;border-radius:14px;border:1px solid #fecdd3;background:#fff1f2;color:#be123c;cursor:pointer;">Reportar</button>' +
